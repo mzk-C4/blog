@@ -6,6 +6,11 @@
       "type": "page",
       "version": 1,
       "createdAt": 1751774400000,
+      "canvasData": {
+        "x": 0,
+        "y": 0,
+        "group": 0
+      },
       "devMetadata": {
         "htmlSrc": "pages/index.html",
         "interactions": [
@@ -15,8 +20,7 @@
             "transitionLabel": "阅读文章"
           }
         ]
-      },
-      "canvasData": { "x": 0, "y": 0, "group": 0 }
+      }
     },
     {
       "id": "page-article",
@@ -24,6 +28,11 @@
       "type": "page",
       "version": 1,
       "createdAt": 1751774400000,
+      "canvasData": {
+        "x": 620,
+        "y": 0,
+        "group": 0
+      },
       "devMetadata": {
         "htmlSrc": "pages/article.html",
         "interactions": [
@@ -34,8 +43,7 @@
             "transitionLabel": "返回首页"
           }
         ]
-      },
-      "canvasData": { "x": 0, "y": 0, "group": 0 }
+      }
     },
     {
       "id": "image-001",
@@ -43,10 +51,13 @@
       "type": "image",
       "version": 1,
       "createdAt": 1751774400000,
+      "canvasData": {
+        "x": 0,
+        "y": 961
+      },
       "devMetadata": {
         "imageSrc": "assets/hero-bg.jpg"
-      },
-      "canvasData": { "x": 0, "y": 0 }
+      }
     },
     {
       "id": "image-002",
@@ -54,10 +65,13 @@
       "type": "image",
       "version": 1,
       "createdAt": 1751774400000,
+      "canvasData": {
+        "x": 620,
+        "y": 961
+      },
       "devMetadata": {
         "imageSrc": "assets/project-mathmate.jpg"
-      },
-      "canvasData": { "x": 0, "y": 0 }
+      }
     },
     {
       "id": "image-003",
@@ -65,10 +79,13 @@
       "type": "image",
       "version": 1,
       "createdAt": 1751774400000,
+      "canvasData": {
+        "x": 1240,
+        "y": 961
+      },
       "devMetadata": {
         "imageSrc": "assets/article-night-coding.jpg"
-      },
-      "canvasData": { "x": 0, "y": 0 }
+      }
     }
   ],
   "config": {

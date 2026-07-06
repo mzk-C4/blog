@@ -56,8 +56,8 @@
   --accent-dim: rgba(9, 105, 218, 0.1);
   --accent-glow: rgba(9, 105, 218, 0.2);
   --cyan: #0969da;
-  --magenta: #d6356f;
-  --amber: #b08800;
+  --magenta: #c12a5e;
+  --amber: #8a6800;
   --violet: #6f42c1;
   --shadow: 0 6px 20px rgba(0, 0, 0, 0.08);
   --glow: 0 0 0 1px var(--accent-dim), 0 4px 16px var(--accent-glow);
@@ -348,7 +348,7 @@ main {
 /* 终端装饰窗 */
 .terminal {
   position: absolute;
-  right: -40px;
+  right: 0;
   top: 40px;
   width: 360px;
   background: var(--surface);
@@ -1146,6 +1146,10 @@ main {
   gap: 48px;
   align-items: start;
 }
+/* 无标题的文章：不渲染 TOC，正文占满全宽，避免右侧 220px 死白 */
+.article-body.no-toc {
+  grid-template-columns: 1fr;
+}
 @media (max-width: 960px) {
   .article-body { grid-template-columns: 1fr; }
   .article-toc { position: static !important; max-height: none !important; }
@@ -1191,6 +1195,8 @@ main {
   font-size: 15.5px;
   line-height: 1.85;
   color: var(--text);
+  min-width: 0;  /* grid 子项：允许内部 pre/table 触发自身滚动而非撑破列 */
+  overflow-wrap: anywhere;  /* 长 token / 长 URL 自动换行，防止溢出 */
 }
 .article-content > *:first-child { margin-top: 0; }
 .article-content h2 {
@@ -1279,6 +1285,9 @@ main {
   text-align: left;
 }
 .article-content th { background: var(--surface-2); color: var(--accent); font-weight: 600; }
+/* 表格滚动容器：宽表在窄屏可横向滚动，不撑破文章列 */
+.article-content .table-wrap { overflow-x: auto; margin: 18px 0; }
+.article-content .table-wrap table { margin: 0; }
 
 /* 简易语法高亮上色 */
 .tok-key { color: var(--cyan); }
@@ -1325,6 +1334,8 @@ main {
   border: 1px solid var(--border);
   border-radius: var(--radius-sm);
   transition: var(--transition);
+  min-width: 0;       /* grid 子项：长标题可正常换行而非撑破 1fr 1fr */
+  overflow-wrap: anywhere;
 }
 .adjacent a:hover {
   border-color: var(--accent);
@@ -1389,11 +1400,17 @@ footer .ascii {
 }
 
 /* ============== 响应式 ============== */
+@media (max-width: 900px) {
+  /* 中间断点：在导航挤爆之前先收窄搜索框，避免 769px 处的拥挤跳变 */
+  .search-box { width: 180px; }
+}
 @media (max-width: 768px) {
   .nav-menu { display: none; }
   .search-box { width: 160px; }
   .hero { padding: 32px 0 40px; }
   main { padding: 32px 20px 60px; }
+  /* 移动端亮点墙负边距对齐 main 的更小内边距 */
+  .highlight-wall { margin: 0 -20px 48px; padding: 32px 20px; }
 }
 
 /* 滚动条 */
@@ -1724,6 +1741,25 @@ function md(text) {
         i++;
       }
       out.push(`<blockquote>${mdInline(buf.join(' '))}</blockquote>`);
+      continue;
+    }
+
+    // GFM 表格：当前行是 |...|，下一行是 |---|---| 分隔行
+    if (/^\|.+\|$/.test(line) && i + 1 < lines.length && /^\|[\s:|-]+\|$/.test(lines[i + 1])) {
+      flushPara(); closeList();
+      const splitRow = (r) => r.replace(/^\||\|$/g, '').split('|').map(c => c.trim());
+      const headers = splitRow(line);
+      i += 2;  // 跳过表头行 + 分隔行
+      const rows = [];
+      while (i < lines.length && /^\|.+\|$/.test(lines[i])) {
+        rows.push(splitRow(lines[i]));
+        i++;
+      }
+      const thead = '<thead><tr>' + headers.map(h => `<th>${mdInline(h)}</th>`).join('') + '</tr></thead>';
+      const tbody = '<tbody>' + rows.map(row =>
+        '<tr>' + headers.map((_, ci) => `<td>${mdInline(row[ci] || '')}</td>`).join('') + '</tr>'
+      ).join('') + '</tbody>';
+      out.push(`<div class="table-wrap"><table>${thead}${tbody}</table></div>`);
       continue;
     }
 
@@ -2323,10 +2359,22 @@ function getPostById(id) {
 }
 
 // 渲染文章详情（异步：正文按需 fetch）
+// 渲染计数器：防止快速切换文章时旧的 fetch 覆盖新的
+let renderSeq = 0;
+// 当前 TOC 滚动监听器引用（用于切换文章时移除，防泄漏）
+let currentTocHandler = null;
+
 async function renderPost(post) {
+  const my = ++renderSeq;  // 本次渲染的序号
   const idx = POSTS.findIndex(p => p.id === post.id);
   const prev = POSTS[idx - 1];
   const next = POSTS[idx + 1];
+
+  // 移除上一篇的 TOC 监听器，防泄漏
+  if (currentTocHandler) {
+    window.removeEventListener('scroll', currentTocHandler);
+    currentTocHandler = null;
+  }
 
   // 先渲染骨架（含加载占位）
   postView.innerHTML = `
@@ -2340,7 +2388,7 @@ async function renderPost(post) {
         <span>作者 · 马兆坤</span>
       </div>
     </header>
-    <div class="article-body">
+    <div class="article-body no-toc">
       <div class="article-content"><p class="loading">加载正文中…</p></div>
     </div>
   `;
@@ -2349,17 +2397,28 @@ async function renderPost(post) {
 
   // 异步加载正文
   const raw = await loadPostContent(post);
+
+  // 🛑 cancellation guard：如果期间用户切到了别的文章，放弃本次渲染
+  if (my !== renderSeq) return;
+
   const contentHtml = md(raw);
 
-  // 提取 h2/h3 生成目录
+  // 用一个临时容器解析 HTML，提取标题文本来生成 TOC（注意：这里的节点是 detached 的，
+  // 真正的 scroll-spy 必须在注入到 DOM 后用 live 节点重查，见下方）
   const tmp = document.createElement('div');
   tmp.innerHTML = contentHtml;
-  const heads = [...tmp.querySelectorAll('h2, h3')];
-  heads.forEach((h, i) => { h.id = 'sec-' + i; });
-  const tocItems = heads.map((h, i) => {
-    const level = h.tagName === 'H2' ? 2 : 3;
-    return `<li data-level="${level}"><a href="#sec-${i}" data-toc="${i}">${h.textContent}</a></li>`;
-  }).join('');
+  const headInfo = [...tmp.querySelectorAll('h2, h3')].map((h, i) => ({
+    level: h.tagName === 'H2' ? 2 : 3,
+    text: h.textContent
+  }));
+  // 给标题打 id 后重新序列化（注入到 DOM 后 id 仍在）
+  [...tmp.querySelectorAll('h2, h3')].forEach((h, i) => { h.id = 'sec-' + i; });
+  const injectedHtml = tmp.innerHTML;
+
+  const haveToc = headInfo.length > 0;
+  const tocItems = headInfo.map((h, i) =>
+    `<li data-level="${h.level}"><a href="#sec-${i}" data-toc="${i}">${h.text}</a></li>`
+  ).join('');
 
   // 正文就绪，用完整内容覆盖骨架
   postView.innerHTML = `
@@ -2373,12 +2432,12 @@ async function renderPost(post) {
         <span>作者 · 马兆坤</span>
       </div>
     </header>
-    <div class="article-body">
-      <div class="article-content">${tmp.innerHTML}</div>
-      <aside class="article-toc" id="articleToc">
+    <div class="article-body ${haveToc ? '' : 'no-toc'}">
+      <div class="article-content">${injectedHtml}</div>
+      ${haveToc ? `<aside class="article-toc" id="articleToc">
         <div class="toc-title">// 目录</div>
         <ul>${tocItems}</ul>
-      </aside>
+      </aside>` : ''}
     </div>
     <div class="article-foot">
       <div class="article-tags">
@@ -2397,6 +2456,9 @@ async function renderPost(post) {
     </div>
   `;
 
+  // 再次检查：注入完成后若已被更新的渲染抢占，放弃绑定事件
+  if (my !== renderSeq) return;
+
   // 返回按钮
   document.getElementById('postBack').addEventListener('click', () => {
     location.hash = '';
@@ -2414,21 +2476,26 @@ async function renderPost(post) {
     });
   });
 
-  // TOC 滚动高亮
-  setupTocScroll(heads);
+  // TOC 滚动高亮：用注入到 DOM 后的 LIVE 节点（之前用 detached tmp 节点导致 offsetTop 永远 0）
+  if (haveToc) {
+    setupTocScroll();
+  }
 }
 
-// TOC 滚动监听
-function setupTocScroll(heads) {
-  if (!heads.length) return;
+// TOC 滚动监听（每次调用会更新 currentTocHandler，供下次 renderPost 移除）
+function setupTocScroll() {
+  // 从 DOM 里实时查询标题节点（live），offsetTop 才正确
+  const heads = [...postView.querySelectorAll('.article-content h2, .article-content h3')];
   const tocLinks = postView.querySelectorAll('.article-toc a[data-toc]');
+  if (!heads.length || !tocLinks.length) return;
   function updateToc() {
     const y = window.scrollY + 120;
     let activeIdx = 0;
     heads.forEach((h, i) => { if (h.offsetTop <= y) activeIdx = i; });
     tocLinks.forEach((a, i) => a.classList.toggle('active', i === activeIdx));
   }
-  window.addEventListener('scroll', updateToc);
+  window.addEventListener('scroll', updateToc, { passive: true });
+  currentTocHandler = updateToc;
   updateToc();
 }
 
@@ -2462,7 +2529,7 @@ function router() {
       <button class="post-back" onclick="location.hash=''">返回文章列表</button>
       <div class="empty show" style="display:block">
         <div class="big">404</div>
-        <p>这篇文章不存在 — <code>${match[1]}</code></p>
+        <p>这篇文章不存在 — <code>${esc(match[1])}</code></p>
       </div>`;
     postView.classList.add('show');
     return;
