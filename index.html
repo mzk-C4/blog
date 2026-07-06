@@ -1,0 +1,2776 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>马兆坤 // DevLog</title>
+<meta name="description" content="马兆坤的数字花园 — 数学建模、AI 工程、算法竞赛与生活的记录">
+<meta name="author" content="马兆坤">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700;800&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* ============== 设计令牌 ============== */
+:root {
+  --font-mono: 'JetBrains Mono', 'Fira Code', 'Consolas', monospace;
+  --font-display: 'Space Grotesk', 'JetBrains Mono', sans-serif;
+  --radius: 14px;
+  --radius-sm: 8px;
+  --transition: 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* 深色主题（默认） */
+[data-theme="dark"] {
+  --bg: #0a0e14;
+  --bg-grid: rgba(0, 255, 157, 0.04);
+  --surface: #11161d;
+  --surface-2: #161c25;
+  --border: #232b36;
+  --border-bright: #2f3a47;
+  --text: #c9d4e0;
+  --text-dim: #7a8696;
+  --text-faint: #4a5462;
+  --accent: #00ff9d;
+  --accent-dim: rgba(0, 255, 157, 0.15);
+  --accent-glow: rgba(0, 255, 157, 0.35);
+  --cyan: #00d9ff;
+  --magenta: #ff4d8d;
+  --amber: #ffb84d;
+  --violet: #b388ff;
+  --shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+  --glow: 0 0 24px var(--accent-glow);
+}
+
+/* 浅色主题 */
+[data-theme="light"] {
+  --bg: #f7f8fa;
+  --bg-grid: rgba(9, 105, 218, 0.05);
+  --surface: #ffffff;
+  --surface-2: #f0f2f5;
+  --border: #e1e4e8;
+  --border-bright: #c8cdd4;
+  --text: #24292f;
+  --text-dim: #57606a;
+  --text-faint: #8c959f;
+  --accent: #0969da;
+  --accent-dim: rgba(9, 105, 218, 0.1);
+  --accent-glow: rgba(9, 105, 218, 0.2);
+  --cyan: #0969da;
+  --magenta: #d6356f;
+  --amber: #b08800;
+  --violet: #6f42c1;
+  --shadow: 0 6px 20px rgba(0, 0, 0, 0.08);
+  --glow: 0 0 0 1px var(--accent-dim), 0 4px 16px var(--accent-glow);
+}
+
+/* ============== 基础重置 ============== */
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  font-family: var(--font-mono);
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.7;
+  font-size: 15px;
+  min-height: 100vh;
+  overflow-x: hidden;
+  transition: background var(--transition), color var(--transition);
+  background-image:
+    linear-gradient(var(--bg-grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--bg-grid) 1px, transparent 1px);
+  background-size: 40px 40px;
+}
+
+::selection { background: var(--accent); color: var(--bg); }
+
+a { color: inherit; text-decoration: none; }
+
+/* ============== 阅读进度条 ============== */
+.progress-bar {
+  position: fixed;
+  top: 0; left: 0;
+  height: 3px;
+  width: 0%;
+  background: var(--accent);
+  box-shadow: 0 0 12px var(--accent-glow);
+  z-index: 200;
+  transition: width 0.1s linear;
+  opacity: 0;
+  pointer-events: none;
+}
+.progress-bar.show { opacity: 1; }
+
+/* ============== 导航栏 ============== */
+.nav {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  backdrop-filter: blur(16px);
+  background: rgba(10, 14, 20, 0.7);
+  border-bottom: 1px solid var(--border);
+}
+[data-theme="light"] .nav { background: rgba(247, 248, 250, 0.8); }
+
+.nav-inner {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 16px 28px;
+  display: flex;
+  align-items: center;
+  gap: 24px;
+}
+
+.brand {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 17px;
+  color: var(--accent);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  white-space: nowrap;
+}
+.brand::before {
+  content: "$";
+  color: var(--text-dim);
+  font-weight: 400;
+}
+.brand .cursor {
+  display: inline-block;
+  width: 9px;
+  height: 18px;
+  background: var(--accent);
+  margin-left: 2px;
+  animation: blink 1.1s steps(2) infinite;
+  vertical-align: -3px;
+}
+@keyframes blink { 50% { opacity: 0; } }
+
+.nav-menu {
+  display: flex;
+  gap: 6px;
+  margin-left: 8px;
+}
+.nav-menu a {
+  padding: 8px 14px;
+  font-size: 13.5px;
+  color: var(--text-dim);
+  border-radius: var(--radius-sm);
+  transition: var(--transition);
+}
+.nav-menu a:hover {
+  color: var(--accent);
+  background: var(--accent-dim);
+}
+.nav-menu a.active { color: var(--accent); }
+
+.nav-tools {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.search-box {
+  position: relative;
+  width: 260px;
+}
+.search-box input {
+  width: 100%;
+  font-family: var(--font-mono);
+  font-size: 13px;
+  padding: 9px 12px 9px 34px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  color: var(--text);
+  outline: none;
+  transition: var(--transition);
+}
+.search-box input:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-dim);
+}
+.search-box input::placeholder { color: var(--text-faint); }
+.search-box::before {
+  content: "⌕";
+  position: absolute;
+  left: 11px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--text-faint);
+  font-size: 16px;
+  pointer-events: none;
+}
+
+.theme-toggle {
+  width: 38px;
+  height: 38px;
+  display: grid;
+  place-items: center;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  color: var(--text-dim);
+  cursor: pointer;
+  font-size: 16px;
+  transition: var(--transition);
+}
+.theme-toggle:hover {
+  color: var(--accent);
+  border-color: var(--accent);
+  box-shadow: var(--glow);
+}
+
+/* ============== 主容器 ============== */
+main {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 48px 28px 80px;
+}
+
+/* ============== Hero 区 ============== */
+.hero {
+  position: relative;
+  padding: 80px 0 88px;
+  margin-bottom: 0;  /* 亮点墙紧跟其后，不留缝 */
+}
+
+.hero-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  color: var(--accent);
+  padding: 6px 12px;
+  background: var(--accent-dim);
+  border: 1px solid var(--accent-dim);
+  border-radius: 100px;
+  margin-bottom: 24px;
+}
+.hero-tag::before {
+  content: "";
+  width: 7px; height: 7px;
+  background: var(--accent);
+  border-radius: 50%;
+  box-shadow: 0 0 10px var(--accent);
+  animation: pulse 2s ease-in-out infinite;
+}
+@keyframes pulse { 50% { opacity: 0.4; } }
+
+.hero h1 {
+  font-family: var(--font-display);
+  font-size: clamp(44px, 7vw, 80px);
+  font-weight: 700;
+  line-height: 1.02;
+  letter-spacing: -0.025em;
+  margin-bottom: 20px;
+}
+.hero h1 .accent {
+  color: var(--accent);
+  position: relative;
+}
+.hero h1 .accent::after {
+  content: "_";
+  animation: blink 1.1s steps(2) infinite;
+  color: var(--accent);
+}
+
+.hero-bio {
+  font-size: 17px;
+  color: var(--text-dim);
+  max-width: 620px;
+  margin-bottom: 28px;
+}
+.hero-tagline {
+  font-family: var(--font-mono);
+  font-size: 14px;
+  color: var(--accent);
+  margin-bottom: 22px;
+  opacity: 0.85;
+  letter-spacing: 0.01em;
+}
+.hero-bio strong { color: var(--text); font-weight: 500; }
+
+.hero-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 24px;
+  font-size: 13px;
+  color: var(--text-faint);
+  margin-bottom: 32px;
+}
+.hero-meta span { display: inline-flex; align-items: center; gap: 6px; }
+.hero-meta span::before {
+  content: "▸";
+  color: var(--accent);
+}
+
+.hero-links {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 11px 20px;
+  font-family: var(--font-mono);
+  font-size: 13.5px;
+  font-weight: 500;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-bright);
+  background: var(--surface);
+  color: var(--text);
+  cursor: pointer;
+  transition: var(--transition);
+}
+.btn:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+  transform: translateY(-2px);
+  box-shadow: var(--glow);
+}
+.btn-primary {
+  background: var(--accent);
+  color: var(--bg);
+  border-color: var(--accent);
+}
+.btn-primary:hover {
+  color: var(--bg);
+  background: var(--accent);
+  filter: brightness(1.1);
+}
+
+/* 终端装饰窗 */
+.terminal {
+  position: absolute;
+  right: -40px;
+  top: 40px;
+  width: 360px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  font-size: 12.5px;
+  opacity: 0.95;
+  display: none;
+}
+@media (min-width: 1100px) { .terminal { display: block; } }
+
+.terminal-bar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--border);
+}
+.terminal-dot {
+  width: 11px; height: 11px;
+  border-radius: 50%;
+  background: var(--border-bright);
+}
+.terminal-dot:nth-child(1) { background: #ff5f57; }
+.terminal-dot:nth-child(2) { background: #febc2e; }
+.terminal-dot:nth-child(3) { background: #28c840; }
+.terminal-title {
+  margin-left: 8px;
+  font-size: 11.5px;
+  color: var(--text-faint);
+}
+.terminal-body { padding: 16px; line-height: 1.85; }
+.terminal-body .c-key { color: var(--cyan); }
+.terminal-body .c-str { color: var(--accent); }
+.terminal-body .c-num { color: var(--amber); }
+.terminal-body .c-cmt { color: var(--text-faint); font-style: italic; }
+.terminal-body .c-fn { color: var(--violet); }
+.terminal-body .prompt { color: var(--magenta); }
+
+/* ============== 区块标题（三级层级） ============== */
+.section-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin: 56px 0 24px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--border);
+}
+.section-head h2 {
+  font-family: var(--font-display);
+  font-size: 24px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.section-head h2::before {
+  content: "##";
+  color: var(--accent);
+  font-family: var(--font-mono);
+  font-weight: 400;
+}
+.section-head .count {
+  font-size: 12px;
+  color: var(--text-faint);
+}
+
+/* 主区：项目/文章 —— 大标题 + 章节序号 + 粗强调 */
+.section-head.major {
+  margin-top: 72px;
+  margin-bottom: 28px;
+  padding-bottom: 18px;
+  border-bottom: 2px solid var(--border-bright);
+}
+.section-head.major h2 {
+  font-size: 28px;
+}
+.section-head.major h2::before {
+  content: attr(data-index);
+  font-size: 14px;
+  color: var(--accent);
+  background: var(--accent-dim);
+  padding: 2px 8px;
+  border-radius: 4px;
+  font-weight: 500;
+}
+
+/* 次区：历程 —— 中标题 + 细线 */
+.section-head.minor {
+  margin-top: 64px;
+}
+.section-head.minor h2 {
+  font-size: 22px;
+  color: var(--text);
+}
+.section-head.minor h2::before {
+  content: attr(data-index);
+  font-size: 13px;
+  background: none;
+  color: var(--text-dim);
+  padding: 0;
+}
+
+/* 收尾区：标签/关于/友邻 —— 小标题 + 灰化 */
+.section-head.ending {
+  margin-top: 48px;
+  margin-bottom: 18px;
+  border-bottom-style: dashed;
+}
+.section-head.ending h2 {
+  font-size: 18px;
+  color: var(--text-dim);
+  font-weight: 600;
+}
+.section-head.ending h2::before {
+  content: "//";
+  color: var(--text-faint);
+  font-size: 16px;
+}
+
+/* ============== 分类筛选 ============== */
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 28px;
+}
+.filter-chip {
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  padding: 8px 14px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 100px;
+  color: var(--text-dim);
+  cursor: pointer;
+  transition: var(--transition);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.filter-chip:hover {
+  border-color: var(--border-bright);
+  color: var(--text);
+}
+.filter-chip.active {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--bg);
+  font-weight: 600;
+}
+.filter-chip .num {
+  font-size: 11px;
+  opacity: 0.7;
+}
+
+/* ============== 文章卡片 ============== */
+.posts-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: 20px;
+}
+
+.post {
+  position: relative;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 24px;
+  transition: var(--transition);
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.post::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: var(--radius);
+  padding: 1px;
+  background: linear-gradient(135deg, var(--accent), transparent 40%);
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  opacity: 0;
+  transition: var(--transition);
+  pointer-events: none;
+}
+.post:hover {
+  transform: translateY(-4px);
+  border-color: var(--border-bright);
+  box-shadow: var(--shadow);
+}
+.post:hover::before { opacity: 1; }
+
+.post-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 14px;
+}
+.post-cat {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  padding: 4px 10px;
+  border-radius: 100px;
+}
+.post-cat[data-cat="tech"] { color: var(--accent); background: var(--accent-dim); }
+.post-cat[data-cat="life"] { color: var(--magenta); background: rgba(255, 77, 141, 0.12); }
+.post-cat[data-cat="idea"] { color: var(--amber); background: rgba(255, 184, 77, 0.12); }
+
+.post-date {
+  font-size: 11.5px;
+  color: var(--text-faint);
+}
+
+.post h3 {
+  font-family: var(--font-display);
+  font-size: 19px;
+  font-weight: 700;
+  line-height: 1.3;
+  margin-bottom: 10px;
+  color: var(--text);
+  transition: var(--transition);
+}
+.post:hover h3 { color: var(--accent); }
+
+.post p {
+  font-size: 13.5px;
+  color: var(--text-dim);
+  margin-bottom: 18px;
+  flex: 1;
+}
+
+.post-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-top: 16px;
+  border-top: 1px dashed var(--border);
+}
+.post-tags {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.post-tags span {
+  font-size: 11px;
+  color: var(--text-faint);
+}
+.post-tags span::before { content: "#"; opacity: 0.6; }
+
+.post-read {
+  font-size: 11.5px;
+  color: var(--text-faint);
+}
+.post-read::after {
+  content: " →";
+  color: var(--accent);
+  transition: var(--transition);
+}
+.post:hover .post-read::after { transform: translateX(3px); display: inline-block; }
+
+/* ============== 标签云 ============== */
+.tag-cloud {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.tag-cloud span {
+  font-size: 13px;
+  padding: 7px 14px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  color: var(--text-dim);
+  cursor: pointer;
+  transition: var(--transition);
+}
+.tag-cloud span:hover {
+  color: var(--accent);
+  border-color: var(--accent);
+  transform: translateY(-2px);
+}
+.tag-cloud span .n {
+  color: var(--text-faint);
+  font-size: 11px;
+  margin-left: 4px;
+}
+
+/* ============== 关于我 ============== */
+.about {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 32px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 36px;
+}
+@media (max-width: 720px) { .about { grid-template-columns: 1fr; } }
+
+.about-text h3 {
+  font-family: var(--font-display);
+  font-size: 22px;
+  margin-bottom: 14px;
+}
+.about-text p {
+  color: var(--text-dim);
+  font-size: 14px;
+  margin-bottom: 12px;
+}
+.about-text p strong { color: var(--text); font-weight: 500; }
+
+.about-links {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: 18px;
+}
+.about-links a {
+  font-size: 12.5px;
+  padding: 7px 13px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  color: var(--text-dim);
+  transition: var(--transition);
+}
+.about-links a:hover {
+  color: var(--accent);
+  border-color: var(--accent);
+}
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 14px;
+  align-content: start;
+}
+.stat {
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 18px;
+  transition: var(--transition);
+}
+.stat:hover {
+  border-color: var(--accent);
+  transform: translateY(-2px);
+}
+.stat .n {
+  font-family: var(--font-display);
+  font-size: 28px;
+  font-weight: 700;
+  color: var(--accent);
+  line-height: 1;
+}
+.stat .l {
+  font-size: 11.5px;
+  color: var(--text-dim);
+  margin-top: 6px;
+}
+
+/* ============== 项目作品集 ============== */
+.projects-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+  gap: 20px;
+}
+.project-card {
+  position: relative;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 26px;
+  transition: var(--transition);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.project-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: var(--radius);
+  padding: 1px;
+  background: linear-gradient(135deg, var(--accent), transparent 50%);
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  opacity: 0;
+  transition: var(--transition);
+  pointer-events: none;
+}
+.project-card:hover {
+  transform: translateY(-4px);
+  border-color: var(--border-bright);
+  box-shadow: var(--shadow);
+}
+.project-card:hover::before { opacity: 1; }
+
+.project-icon {
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  background: var(--accent-dim);
+  border: 1px solid var(--accent-dim);
+  border-radius: var(--radius-sm);
+  color: var(--accent);
+  font-size: 22px;
+  margin-bottom: 16px;
+}
+.project-card h3 {
+  font-family: var(--font-display);
+  font-size: 18px;
+  font-weight: 700;
+  margin-bottom: 8px;
+  color: var(--text);
+}
+.project-card .project-role {
+  font-size: 11px;
+  color: var(--accent);
+  margin-bottom: 12px;
+  letter-spacing: 0.03em;
+}
+.project-card p {
+  font-size: 13px;
+  color: var(--text-dim);
+  margin-bottom: 16px;
+  flex: 1;
+  line-height: 1.65;
+}
+.project-tech {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+}
+.project-tech span {
+  font-size: 11px;
+  color: var(--text-faint);
+  padding: 3px 9px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+}
+.project-links {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding-top: 14px;
+  border-top: 1px dashed var(--border);
+}
+.project-links a {
+  font-size: 12px;
+  color: var(--text-dim);
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  transition: var(--transition);
+}
+.project-links a:hover { color: var(--accent); }
+.project-award {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  font-size: 10.5px;
+  font-weight: 600;
+  padding: 3px 10px;
+  border-radius: 100px;
+  background: rgba(255, 184, 77, 0.12);
+  color: var(--amber);
+  border: 1px solid rgba(255, 184, 77, 0.2);
+}
+
+/* ============== 时间轴 ============== */
+.timeline {
+  position: relative;
+  padding-left: 32px;
+}
+.timeline::before {
+  content: "";
+  position: absolute;
+  left: 7px;
+  top: 8px;
+  bottom: 8px;
+  width: 2px;
+  background: linear-gradient(var(--accent), var(--border) 30%, var(--border));
+}
+.tl-item {
+  position: relative;
+  padding-bottom: 32px;
+}
+.tl-item:last-child { padding-bottom: 0; }
+.tl-item::before {
+  content: "";
+  position: absolute;
+  left: -32px;
+  top: 6px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--bg);
+  border: 2px solid var(--accent);
+  box-shadow: 0 0 12px var(--accent-glow);
+  z-index: 1;
+}
+.tl-item.now::before {
+  background: var(--accent);
+  animation: pulse 2s ease-in-out infinite;
+}
+.tl-date {
+  font-size: 12px;
+  color: var(--accent);
+  font-weight: 600;
+  margin-bottom: 4px;
+  letter-spacing: 0.03em;
+}
+.tl-title {
+  font-family: var(--font-display);
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--text);
+  margin-bottom: 6px;
+}
+.tl-desc {
+  font-size: 13px;
+  color: var(--text-dim);
+  line-height: 1.65;
+}
+.tl-tags {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-top: 8px;
+}
+.tl-tags span {
+  font-size: 10.5px;
+  color: var(--text-faint);
+  padding: 2px 8px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+}
+
+/* ============== 友链 ============== */
+.friends-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 14px;
+}
+.friend-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 16px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  transition: var(--transition);
+}
+.friend-card:hover {
+  border-color: var(--accent);
+  transform: translateY(-2px);
+  box-shadow: var(--glow);
+}
+.friend-avatar {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--accent-dim);
+  color: var(--accent);
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 15px;
+  flex-shrink: 0;
+}
+.friend-info { min-width: 0; }
+.friend-info .fname {
+  font-size: 13.5px;
+  color: var(--text);
+  font-weight: 500;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.friend-info .fdesc {
+  font-size: 11.5px;
+  color: var(--text-faint);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.friends-empty {
+  text-align: center;
+  padding: 32px;
+  color: var(--text-faint);
+  font-size: 13px;
+  border: 1px dashed var(--border);
+  border-radius: var(--radius-sm);
+}
+
+/* ============== 亮点墙（全宽视觉锚点） ============== */
+.highlight-wall {
+  position: relative;
+  margin: 0 -28px 56px;
+  padding: 40px 28px;
+  background:
+    radial-gradient(ellipse at top, var(--accent-dim), transparent 70%),
+    var(--surface);
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+  overflow: hidden;
+}
+[data-theme="dark"] .highlight-wall {
+  background:
+    radial-gradient(ellipse at top, rgba(0,255,157,0.08), transparent 60%),
+    linear-gradient(180deg, #0c1219, #0a0e14);
+}
+.highlight-wall::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(var(--bg-grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--bg-grid) 1px, transparent 1px);
+  background-size: 32px 32px;
+  opacity: 0.6;
+  pointer-events: none;
+}
+.highlight-grid {
+  position: relative;
+  max-width: 1144px;  /* 1200 - 28*2，与 main 对齐 */
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 20px;
+}
+@media (max-width: 768px) {
+  .highlight-grid { grid-template-columns: repeat(2, 1fr); gap: 16px; }
+}
+.highlight-item {
+  text-align: left;
+  padding: 8px 4px;
+}
+.highlight-num {
+  font-family: var(--font-display);
+  font-size: clamp(26px, 3.4vw, 36px);
+  font-weight: 800;
+  color: var(--accent);
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+  margin-bottom: 6px;
+  text-shadow: 0 0 24px var(--accent-glow);
+}
+.highlight-label {
+  font-size: 12px;
+  color: var(--text-dim);
+  line-height: 1.5;
+}
+.highlight-label strong { color: var(--text); font-weight: 500; }
+
+/* ============== 加载骨架 / 加载态 ============== */
+.skeleton-card {
+  height: 220px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  position: relative;
+  overflow: hidden;
+}
+.skeleton-card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, transparent, var(--accent-dim), transparent);
+  transform: translateX(-100%);
+  animation: shimmer 1.4s infinite;
+}
+@keyframes shimmer { 100% { transform: translateX(100%); } }
+.loading, .article-content .loading {
+  color: var(--text-faint);
+  font-style: italic;
+  text-align: center;
+  padding: 40px 0;
+}
+.loading::before {
+  content: "█ ";
+  color: var(--accent);
+  animation: blink 1.1s steps(2) infinite;
+}
+
+/* ============== 空状态 ============== */
+.empty {
+  text-align: center;
+  padding: 60px 20px;
+  color: var(--text-faint);
+  display: none;
+}
+.empty.show { display: block; }
+.empty .big {
+  font-size: 48px;
+  margin-bottom: 12px;
+  font-family: var(--font-display);
+  color: var(--text-dim);
+}
+.empty code {
+  color: var(--accent);
+  background: var(--accent-dim);
+  padding: 2px 8px;
+  border-radius: 4px;
+  font-size: 13px;
+}
+
+/* ============== 文章详情视图 ============== */
+.post-view {
+  display: none;
+  animation: fadeIn 0.3s ease;
+}
+.post-view.show { display: block; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+
+.post-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  color: var(--text-dim);
+  margin-bottom: 24px;
+  padding: 8px 14px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition: var(--transition);
+}
+.post-back:hover {
+  color: var(--accent);
+  border-color: var(--accent);
+  transform: translateX(-3px);
+}
+.post-back::before { content: "←"; }
+
+.article-head {
+  margin-bottom: 32px;
+  padding-bottom: 24px;
+  border-bottom: 1px solid var(--border);
+}
+.article-cat {
+  display: inline-block;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  padding: 4px 12px;
+  border-radius: 100px;
+  margin-bottom: 16px;
+}
+.article-cat[data-cat="tech"] { color: var(--accent); background: var(--accent-dim); }
+.article-cat[data-cat="life"] { color: var(--magenta); background: rgba(255, 77, 141, 0.12); }
+.article-cat[data-cat="idea"] { color: var(--amber); background: rgba(255, 184, 77, 0.12); }
+
+.article-head h1 {
+  font-family: var(--font-display);
+  font-size: clamp(28px, 4vw, 40px);
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+  margin-bottom: 16px;
+  color: var(--text);
+}
+.article-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+  font-size: 13px;
+  color: var(--text-faint);
+}
+.article-meta span { display: inline-flex; align-items: center; gap: 6px; }
+.article-meta span::before { content: "▸"; color: var(--accent); }
+
+/* 文章主体布局：正文 + 侧边目录 */
+.article-body {
+  display: grid;
+  grid-template-columns: 1fr 220px;
+  gap: 48px;
+  align-items: start;
+}
+@media (max-width: 960px) {
+  .article-body { grid-template-columns: 1fr; }
+  .article-toc { position: static !important; max-height: none !important; }
+}
+
+.article-toc {
+  position: sticky;
+  top: 90px;
+  font-size: 12.5px;
+  max-height: calc(100vh - 120px);
+  overflow-y: auto;
+  padding-left: 14px;
+  border-left: 1px solid var(--border);
+}
+.article-toc .toc-title {
+  font-size: 11px;
+  color: var(--text-faint);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  margin-bottom: 12px;
+}
+.article-toc ul { list-style: none; }
+.article-toc li { margin: 6px 0; line-height: 1.4; }
+.article-toc a {
+  color: var(--text-dim);
+  display: block;
+  padding: 3px 8px;
+  border-radius: 4px;
+  border-left: 2px solid transparent;
+  transition: var(--transition);
+}
+.article-toc a:hover { color: var(--accent); }
+.article-toc a.active {
+  color: var(--accent);
+  border-left-color: var(--accent);
+  background: var(--accent-dim);
+}
+.article-toc li[data-level="3"] { padding-left: 14px; }
+.article-toc li[data-level="3"] a { font-size: 11.5px; }
+
+/* Markdown 正文排版 */
+.article-content {
+  font-size: 15.5px;
+  line-height: 1.85;
+  color: var(--text);
+}
+.article-content > *:first-child { margin-top: 0; }
+.article-content h2 {
+  font-family: var(--font-display);
+  font-size: 26px;
+  font-weight: 700;
+  margin: 40px 0 16px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--border);
+  scroll-margin-top: 90px;
+}
+.article-content h3 {
+  font-family: var(--font-display);
+  font-size: 20px;
+  font-weight: 700;
+  margin: 32px 0 12px;
+  scroll-margin-top: 90px;
+}
+.article-content p { margin: 14px 0; color: var(--text); }
+.article-content p strong { color: var(--accent); font-weight: 600; }
+.article-content p code, .article-content li code {
+  font-family: var(--font-mono);
+  font-size: 0.88em;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  padding: 1px 6px;
+  border-radius: 4px;
+  color: var(--accent);
+}
+.article-content ul, .article-content ol { margin: 14px 0; padding-left: 24px; }
+.article-content li { margin: 6px 0; }
+.article-content ul li::marker { color: var(--accent); }
+.article-content ol li::marker { color: var(--accent); font-weight: 600; }
+.article-content blockquote {
+  margin: 18px 0;
+  padding: 12px 18px;
+  border-left: 3px solid var(--accent);
+  background: var(--accent-dim);
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+  color: var(--text);
+}
+.article-content blockquote p { margin: 4px 0; }
+.article-content hr {
+  border: none;
+  border-top: 1px dashed var(--border);
+  margin: 32px 0;
+}
+.article-content a {
+  color: var(--accent);
+  border-bottom: 1px dashed var(--accent);
+  transition: var(--transition);
+}
+.article-content a:hover { opacity: 0.7; }
+.article-content img {
+  max-width: 100%;
+  border-radius: var(--radius-sm);
+  margin: 18px 0;
+}
+.article-content codehilite, .article-content pre {
+  margin: 18px 0;
+  background: var(--surface-2) !important;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  overflow-x: auto;
+  font-size: 13px;
+  line-height: 1.6;
+}
+.article-content pre { padding: 16px; }
+.article-content pre code {
+  font-family: var(--font-mono);
+  background: none !important;
+  border: none;
+  padding: 0;
+  color: var(--text);
+  font-size: 13px;
+}
+.article-content table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 18px 0;
+  font-size: 13.5px;
+}
+.article-content th, .article-content td {
+  border: 1px solid var(--border);
+  padding: 8px 12px;
+  text-align: left;
+}
+.article-content th { background: var(--surface-2); color: var(--accent); font-weight: 600; }
+
+/* 简易语法高亮上色 */
+.tok-key { color: var(--cyan); }
+.tok-str { color: var(--accent); }
+.tok-num { color: var(--amber); }
+.tok-cmt { color: var(--text-faint); font-style: italic; }
+.tok-fn { color: var(--violet); }
+
+/* 文章底部：标签 + 上下篇 */
+.article-foot {
+  margin-top: 48px;
+  padding-top: 24px;
+  border-top: 1px solid var(--border);
+}
+.article-tags {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 32px;
+}
+.article-tags span {
+  font-size: 12px;
+  color: var(--text-dim);
+  padding: 4px 12px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 100px;
+  cursor: pointer;
+  transition: var(--transition);
+}
+.article-tags span:hover { color: var(--accent); border-color: var(--accent); }
+.article-tags span::before { content: "#"; opacity: 0.6; }
+
+.adjacent {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+@media (max-width: 600px) { .adjacent { grid-template-columns: 1fr; } }
+.adjacent a {
+  display: block;
+  padding: 18px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  transition: var(--transition);
+}
+.adjacent a:hover {
+  border-color: var(--accent);
+  transform: translateY(-2px);
+}
+.adjacent .adj-label {
+  font-size: 11px;
+  color: var(--text-faint);
+  margin-bottom: 6px;
+}
+.adjacent .adj-title {
+  font-size: 14px;
+  color: var(--text);
+  font-weight: 500;
+}
+.adjacent a:hover .adj-title { color: var(--accent); }
+.adjacent .next { text-align: right; }
+
+/* ============== 页脚 ============== */
+footer {
+  border-top: 1px solid var(--border);
+  padding: 32px 28px;
+  text-align: center;
+  color: var(--text-faint);
+  font-size: 12.5px;
+}
+footer p { margin: 4px 0; }
+footer .ascii {
+  color: var(--accent);
+  opacity: 0.5;
+  margin-bottom: 12px;
+  font-size: 11px;
+  letter-spacing: 2px;
+}
+
+/* ============== 入场动画 ============== */
+.reveal {
+  opacity: 0;
+  transform: translateY(20px);
+  transition: opacity 0.6s cubic-bezier(0.16, 1, 0.3, 1), transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.reveal.in {
+  opacity: 1;
+  transform: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .reveal { opacity: 1; transform: none; transition: none; }
+  * { animation: none !important; }
+}
+
+/* Hero 渐入 */
+.hero-tag, .hero h1, .hero-tagline, .hero-bio, .hero-meta, .hero-links {
+  animation: heroIn 0.7s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+.hero-tagline { animation-delay: 0.08s; }
+.hero-bio { animation-delay: 0.16s; }
+.hero-meta { animation-delay: 0.24s; }
+.hero-links { animation-delay: 0.32s; }
+@keyframes heroIn {
+  from { opacity: 0; transform: translateY(16px); }
+  to { opacity: 1; transform: none; }
+}
+
+/* ============== 响应式 ============== */
+@media (max-width: 768px) {
+  .nav-menu { display: none; }
+  .search-box { width: 160px; }
+  .hero { padding: 32px 0 40px; }
+  main { padding: 32px 20px 60px; }
+}
+
+/* 滚动条 */
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-track { background: var(--bg); }
+::-webkit-scrollbar-thumb { background: var(--border); border-radius: 5px; }
+::-webkit-scrollbar-thumb:hover { background: var(--accent); }
+</style>
+</head>
+<body>
+
+<!-- 阅读进度条 -->
+<div class="progress-bar" id="progressBar"></div>
+
+<!-- ============== 导航栏 ============== -->
+<nav class="nav">
+  <div class="nav-inner">
+    <a href="#" class="brand" data-nav="home">马兆坤<span class="cursor"></span></a>
+    <div class="nav-menu">
+      <a href="#projects" class="active" data-nav="projects">项目</a>
+      <a href="#posts" data-nav="posts">文章</a>
+      <a href="#timeline" data-nav="timeline">历程</a>
+      <a href="#about" data-nav="about">关于</a>
+    </div>
+    <div class="nav-tools">
+      <div class="search-box">
+        <input type="text" id="search" placeholder="搜索文章..." autocomplete="off">
+      </div>
+      <button class="theme-toggle" id="themeToggle" title="切换主题">☾</button>
+    </div>
+  </div>
+</nav>
+
+<main>
+  <!-- ============== 首页视图 ============== -->
+  <div id="homeView">
+
+    <!-- ============== Hero ============== -->
+    <section class="hero">
+      <div class="hero-tag">SYSTEM ONLINE · 当前在线</div>
+      <h1>你好，我是<br><span class="accent">马兆坤</span></h1>
+      <p class="hero-tagline">// 南开软院 · 数模 / AI / 算法 · 用代码把想法造出来</p>
+      <p class="hero-bio">
+        南开大学软件学院在读，<strong>数学建模</strong>、<strong>AI 工程</strong>与<strong>算法竞赛</strong>玩家。
+        喜欢把数学的严谨、工程的务实和一点点好奇心揉在一起，造些能跑起来的东西。
+      </p>
+      <div class="hero-meta">
+        <span>坐标 · 天津 / 南开大学</span>
+        <span>专注 · 全栈 / AI / 数模</span>
+        <span>状态 · 持续构建中</span>
+      </div>
+      <div class="hero-links">
+        <a href="https://github.com/mzk-C4" target="_blank" rel="noopener" class="btn btn-primary">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 .3a12 12 0 0 0-3.8 23.4c.6.1.8-.3.8-.6v-2c-3.3.7-4-1.6-4-1.6-.6-1.4-1.4-1.8-1.4-1.8-1.1-.7.1-.7.1-.7 1.2.1 1.9 1.2 1.9 1.2 1.1 1.9 2.9 1.4 3.6 1 .1-.8.4-1.4.8-1.7-2.7-.3-5.5-1.3-5.5-6 0-1.3.5-2.4 1.2-3.2 0-.4-.5-1.6.2-3.2 0 0 1-.3 3.3 1.2a11.5 11.5 0 0 1 6 0c2.3-1.5 3.3-1.2 3.3-1.2.7 1.6.2 2.8.1 3.2.8.8 1.2 1.9 1.2 3.2 0 4.6-2.8 5.7-5.5 6 .5.4.9 1.2.9 2.4v3.6c0 .3.2.7.8.6A12 12 0 0 0 12 .3"/></svg>
+          GitHub
+        </a>
+        <a href="https://space.bilibili.com/1173185697" target="_blank" rel="noopener" class="btn" id="biliBtn">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M17.813 4.653h.854c1.51.054 2.769.578 3.773 1.574 1.004.995 1.524 2.249 1.56 3.76v7.36c-.036 1.51-.556 2.769-1.56 3.773s-2.262 1.524-3.773 1.56H5.333c-1.51-.036-2.769-.556-3.773-1.56S.036 18.858 0 17.347v-7.36c.036-1.511.556-2.765 1.56-3.76 1.004-.996 2.262-1.52 3.773-1.574h.774l-1.174-1.12a1.234 1.234 0 0 1-.373-.906c0-.356.124-.658.373-.907l.027-.027c.267-.249.573-.373.92-.373.347 0 .653.124.92.373L9.653 4.44c.071.071.134.142.187.213h4.267a.836.836 0 0 1 .16-.213l2.853-2.747c.267-.249.573-.373.92-.373.347 0 .662.151.929.4.267.249.391.551.391.907 0 .355-.124.657-.373.906zM5.333 7.24c-.746.018-1.373.276-1.88.773-.506.498-.769 1.12-.786 1.867v7.52c.017.746.28 1.373.786 1.88.507.506 1.134.769 1.88.786h13.334c.746-.017 1.373-.28 1.88-.786.506-.507.769-1.134.786-1.88v-7.52c-.017-.747-.28-1.369-.786-1.867-.507-.497-1.134-.755-1.88-.773zM8 11.107c.373 0 .684.124.933.373.25.249.383.569.4.96v1.173c-.017.391-.15.711-.4.96-.249.25-.56.374-.933.374s-.684-.125-.933-.374c-.25-.249-.383-.569-.4-.96V12.44c0-.373.129-.689.387-.947.258-.257.574-.386.946-.386zm8 0c.373 0 .684.124.933.373.25.249.383.569.4.96v1.173c-.017.391-.15.711-.4.96-.249.25-.56.374-.933.374s-.684-.125-.933-.374c-.25-.249-.383-.569-.4-.96V12.44c.017-.391.15-.711.4-.96.249-.249.56-.373.933-.373z"/></svg>
+          B站
+        </a>
+        <a href="mailto:mzk123md@163.com" class="btn">
+          ✉ Email
+        </a>
+      </div>
+
+      <!-- 终端装饰 -->
+      <div class="terminal" aria-hidden="true">
+        <div class="terminal-bar">
+          <span class="terminal-dot"></span>
+          <span class="terminal-dot"></span>
+          <span class="terminal-dot"></span>
+          <span class="terminal-title">~/about-me.sh</span>
+        </div>
+        <div class="terminal-body">
+          <div><span class="prompt">$</span> <span class="c-fn">whoami</span></div>
+          <div><span class="c-str">"南开软院 · 数模 / AI 玩家"</span></div>
+          <br>
+          <div><span class="prompt">$</span> <span class="c-fn">cat</span> stack.json</div>
+          <div>{</div>
+          <div>&nbsp;&nbsp;<span class="c-key">"school"</span>: <span class="c-str">"NKU 软件学院"</span>,</div>
+          <div>&nbsp;&nbsp;<span class="c-key">"love"</span>: [<span class="c-str">"数学建模"</span>, <span class="c-str">"AI 工程"</span>, <span class="c-str">"造东西"</span>],</div>
+          <div>&nbsp;&nbsp;<span class="c-key">"wins"</span>: <span class="c-str">"美赛S · ACM铜 · mathmate 队长"</span>,</div>
+          <div>&nbsp;&nbsp;<span class="c-key">"uptime"</span>: <span class="c-num">18</span> <span class="c-cmt">// 岁，还在长</span></div>
+          <div>}</div>
+          <br>
+          <div><span class="prompt">$</span> <span class="c-cmt"># 欢迎来逛逛 :)</span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============== 亮点墙（视觉锚点） ============== -->
+    <div class="highlight-wall reveal">
+      <div class="highlight-grid">
+        <div class="highlight-item">
+          <div class="highlight-num">S 奖</div>
+          <div class="highlight-label"><strong>美赛 MCM/ICM</strong> · 队长带队</div>
+        </div>
+        <div class="highlight-item">
+          <div class="highlight-num">铜牌</div>
+          <div class="highlight-label"><strong>津冀 ACM</strong> 程序设计竞赛</div>
+        </div>
+        <div class="highlight-item">
+          <div class="highlight-num">推荐信</div>
+          <div class="highlight-label"><strong>剑桥 AI 研学营</strong> · 优秀学员</div>
+        </div>
+        <div class="highlight-item">
+          <div class="highlight-num">队长</div>
+          <div class="highlight-label"><strong>MathMate</strong> 数学智能助手</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============== 项目作品（主区 01） ============== -->
+    <section id="projects">
+      <div class="section-head major">
+        <h2 data-index="01">项目作品</h2>
+        <span class="count">// 造过的东西</span>
+      </div>
+      <div class="projects-grid" id="projectsGrid">
+        <!-- 由 JS 注入 -->
+      </div>
+    </section>
+
+    <!-- ============== 文章列表（主区 02） ============== -->
+    <section id="posts">
+      <div class="section-head major">
+        <h2 data-index="02">最新文章</h2>
+        <span class="count" id="postCount">共 0 篇</span>
+      </div>
+
+      <div class="filters" id="filters">
+        <button class="filter-chip active" data-filter="all">全部 <span class="num">0</span></button>
+        <button class="filter-chip" data-filter="tech">// 技术更新 <span class="num">0</span></button>
+        <button class="filter-chip" data-filter="life">// 生活随笔 <span class="num">0</span></button>
+        <button class="filter-chip" data-filter="idea">// 头脑风暴 <span class="num">0</span></button>
+      </div>
+
+      <div class="posts-grid" id="postsGrid">
+        <!-- 文章卡片由 JS 注入 -->
+      </div>
+
+      <div class="empty" id="empty">
+        <div class="big">404</div>
+        <p>没有匹配的文章 — 试试其他关键词 <code>搜索一下</code></p>
+      </div>
+    </section>
+
+    <!-- ============== 时间轴（次区） ============== -->
+    <section id="timeline">
+      <div class="section-head minor">
+        <h2 data-index="03">历程</h2>
+        <span class="count">// 一路走来</span>
+      </div>
+      <div class="timeline" id="timelineList">
+        <!-- 由 JS 注入 -->
+      </div>
+    </section>
+
+    <!-- ============== 标签云（收尾区） ============== -->
+    <section id="tags">
+      <div class="section-head ending">
+        <h2>标签云</h2>
+        <span class="count">点击筛选</span>
+      </div>
+      <div class="tag-cloud" id="tagCloud"></div>
+    </section>
+
+    <!-- ============== 关于我（收尾区） ============== -->
+    <section id="about">
+      <div class="section-head ending">
+        <h2>关于我</h2>
+      </div>
+      <div class="about">
+        <div class="about-text">
+          <h3>// Hello, World!</h3>
+          <p>
+            我是 <strong>马兆坤</strong>，南开大学软件学院 2025 级本科生。
+            高中起就泡在<strong>数学竞赛和英才计划</strong>里，现在把这份较真带到了大学——
+            建模、写代码、带队打比赛，偶尔深夜造点小工具。
+          </p>
+          <p>
+            做过 <strong>mathmate 数学智能助手</strong>（队长），打过美赛和津冀 ACM，
+            去过剑桥 AI 研学营。这个博客是我的<strong>数字花园</strong>：
+            记录技术拆解、比赛复盘，还有那些值得存下来的生活碎片。
+          </p>
+          <p>
+            欢迎在 <strong>GitHub</strong> / <strong>B站</strong> 找我玩，或发封 <strong>Email</strong> 聊聊。
+            如果某篇文章帮到了你，那是我的荣幸。
+          </p>
+          <div class="about-links">
+            <a href="https://github.com/mzk-C4" target="_blank" rel="noopener">GitHub ↗</a>
+            <a href="https://space.bilibili.com/1173185697" target="_blank" rel="noopener">B站 · markdown的生活 ↗</a>
+            <a href="mailto:mzk123md@163.com">mzk123md@163.com</a>
+          </div>
+        </div>
+        <div class="stats">
+          <div class="stat"><div class="n" id="statPosts">0</div><div class="l">文章总数</div></div>
+          <div class="stat"><div class="n" id="statTags">0</div><div class="l">标签数量</div></div>
+          <div class="stat"><div class="n">3</div><div class="l">内容分类</div></div>
+          <div class="stat"><div class="n">2025</div><div class="l">入学南开</div></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============== 友邻（收尾区） ============== -->
+    <section id="friends">
+      <div class="section-head ending">
+        <h2>友邻</h2>
+        <span class="count">// 一起走在路上的人</span>
+      </div>
+      <div class="friends-grid" id="friendsGrid">
+        <!-- 由 JS 注入 -->
+      </div>
+    </section>
+  </div>
+
+  <!-- ============== 文章详情视图 ============== -->
+  <article class="post-view" id="postView">
+    <!-- 由 JS 注入 -->
+  </article>
+</main>
+
+<footer>
+  <div class="ascii">━ ━ ━ ━ ━ ━ ━ ━ ━ ━</div>
+  <p>© 2025 马兆坤 · Built with curiosity & caffeine</p>
+  <p>// 这个页面没有跟踪、没有广告，只有一些想法</p>
+</footer>
+
+<script>
+/* ============================================================
+ * 简易 Markdown 渲染器
+ * 支持：标题 h2/h3、段落、粗体、行内代码、代码块（带语言高亮）、
+ *       无序/有序列表、引用、分隔线、链接、图片
+ * 安全：先转义 HTML，再做替换，防止 XSS
+ * ============================================================ */
+
+// HTML 转义
+function esc(s) {
+  return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+}
+
+// 极简语法高亮（按语言关键词着色）
+function highlight(code, lang) {
+  let h = esc(code);
+  const KW = {
+    python: ['def','class','return','if','elif','else','for','while','import','from','as','in','not','and','or','is','None','True','False','lambda','with','try','except','finally','yield','async','await','self'],
+    js: ['const','let','var','function','return','if','else','for','while','import','from','export','default','class','extends','new','await','async','typeof','null','undefined','true','false','this'],
+    rust: ['fn','let','mut','pub','struct','enum','impl','trait','use','mod','return','if','else','for','while','loop','match','self','Self','move','async','await','const','static','where'],
+    cpp: ['int','float','double','char','void','bool','const','struct','class','public','private','protected','return','if','else','for','while','switch','case','break','continue','new','delete','using','namespace','std','vector','include'],
+    java: ['public','private','protected','class','interface','extends','implements','static','final','void','int','String','return','if','else','for','while','new','import','package','this','null'],
+    ts: ['const','let','var','function','return','if','else','for','while','import','from','export','default','class','extends','interface','type','enum','new','await','async','typeof','null','undefined','true','false','this'],
+  };
+  const kw = KW[lang] || KW.js;
+  // 占位避免重复替换：先字符串、再注释、再数字、再关键词、再函数名
+  const ph = [];
+  const put = (s) => { ph.push(s); return `\u0000${ph.length - 1}\u0000`; };
+  // 字符串
+  h = h.replace(/(&quot;|&#39;|'|")(?:[^&]|\&(?!quot;|#39;))*?\1/g, m => put(`<span class="tok-str">${m}</span>`));
+  // 注释
+  h = h.replace(/(\/\/[^\n]*|\/\*[\s\S]*?\*\/|#[^\n]*)/g, m => put(`<span class="tok-cmt">${m}</span>`));
+  // 数字
+  h = h.replace(/\b(\d+\.?\d*)\b/g, '<span class="tok-num">$1</span>');
+  // 关键词
+  const kwRe = new RegExp(`\\b(${kw.join('|')})\\b`, 'g');
+  h = h.replace(kwRe, '<span class="tok-key">$1</span>');
+  // 函数名 (name()
+  h = h.replace(/([A-Za-z_]\w*)(\s*\()/g, '<span class="tok-fn">$1</span>$2');
+  // 还原占位
+  h = h.replace(/\u0000(\d+)\u0000/g, (_, i) => ph[+i]);
+  return h;
+}
+
+// Markdown → HTML
+function md(text) {
+  const lines = esc(text).split('\n');
+  let out = [];
+  let i = 0;
+  let listType = null; // 'ul' | 'ol'
+  let para = [];
+
+  const flushPara = () => {
+    if (para.length) {
+      out.push('<p>' + para.join(' ') + '</p>');
+      para = [];
+    }
+  };
+  const closeList = () => {
+    if (listType) { out.push(`</${listType}>`); listType = null; }
+  };
+
+  while (i < lines.length) {
+    let line = lines[i];
+
+    // 代码块
+    const fence = line.match(/^```(\w*)/);
+    if (fence) {
+      flushPara(); closeList();
+      const lang = fence[1] || 'js';
+      const buf = [];
+      i++;
+      while (i < lines.length && !/^```/.test(lines[i])) { buf.push(lines[i]); i++; }
+      i++; // skip closing ```
+      out.push(`<pre><code>${highlight(buf.join('\n'), lang)}</code></pre>`);
+      continue;
+    }
+
+    // 标题
+    const h = line.match(/^(#{2,3})\s+(.*)$/);
+    if (h) {
+      flushPara(); closeList();
+      const level = h[1].length;
+      out.push(`<h${level}>${h[2]}</h${level}>`);
+      i++; continue;
+    }
+
+    // 分隔线
+    if (/^(-{3,}|\*{3,})\s*$/.test(line)) {
+      flushPara(); closeList();
+      out.push('<hr>'); i++; continue;
+    }
+
+    // 引用
+    if (/^>\s?/.test(line)) {
+      flushPara(); closeList();
+      const buf = [];
+      while (i < lines.length && /^>\s?/.test(lines[i])) {
+        buf.push(lines[i].replace(/^>\s?/, ''));
+        i++;
+      }
+      out.push(`<blockquote>${mdInline(buf.join(' '))}</blockquote>`);
+      continue;
+    }
+
+    // 无序列表
+    if (/^[-*+]\s+/.test(line)) {
+      flushPara();
+      if (listType !== 'ul') { closeList(); out.push('<ul>'); listType = 'ul'; }
+      out.push('<li>' + mdInline(line.replace(/^[-*+]\s+/, '')) + '</li>');
+      i++; continue;
+    }
+    // 有序列表
+    if (/^\d+\.\s+/.test(line)) {
+      flushPara();
+      if (listType !== 'ol') { closeList(); out.push('<ol>'); listType = 'ol'; }
+      out.push('<li>' + mdInline(line.replace(/^\d+\.\s+/, '')) + '</li>');
+      i++; continue;
+    }
+
+    // 空行
+    if (line.trim() === '') { flushPara(); closeList(); i++; continue; }
+
+    // 普通段落
+    closeList();
+    para.push(mdInline(line));
+    i++;
+  }
+  flushPara(); closeList();
+  return out.join('\n');
+}
+
+// 行内 Markdown：粗体 / 行内代码 / 链接 / 图片
+function mdInline(s) {
+  // 行内代码先占位
+  const codePh = [];
+  s = s.replace(/`([^`]+)`/g, (m, c) => {
+    codePh.push(c);
+    return `\u0001${codePh.length - 1}\u0001`;
+  });
+  // 图片 ![alt](url)
+  s = s.replace(/!\[([^\]]*)\]\(([^)]+)\)/g, '<img alt="$1" src="$2">');
+  // 链接 [text](url)
+  s = s.replace(/\[([^\]]+)\]\(([^)]+)\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>');
+  // 粗体 **text**
+  s = s.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+  // 还原行内代码
+  s = s.replace(/\u0001(\d+)\u0001/g, (_, i) => `<code>${codePh[+i]}</code>`);
+  return s;
+}
+
+/* ============================================================
+ * 文章数据
+ * 改为从 posts/manifest.json + posts/*.md 异步加载
+ * 本地预览需用 http server（见 README），双击打开 fetch 会失败
+ * ============================================================ */
+let POSTS = [];          // 文章元数据，fetch manifest 后填充
+let POSTS_READY = false; // 是否加载完成
+const POST_CACHE = {};   // id -> 已渲染的正文 HTML 缓存
+
+// fetch manifest，建立元数据；正文按需在打开详情页时再 fetch
+async function loadManifest() {
+  try {
+    const res = await fetch('./posts/manifest.json');
+    if (!res.ok) throw new Error('manifest ' + res.status);
+    const data = await res.json();
+    POSTS = (data.items || []).map(it => ({
+      id: it.id, title: it.title, desc: it.desc, cat: it.cat,
+      date: it.date, tags: it.tags, read: it.read, file: it.file,
+      content: null  // 延迟加载
+    }));
+    POSTS_READY = true;
+    // 数据就绪后刷新首页所有依赖 POSTS 的视图
+    updateCounts();
+    renderTagCloud();
+    applyFilter();
+    hideLoader();
+    // 若加载 manifest 时正好停在某个文章 hash 上，现在能解析了，触发一次路由
+    if (location.hash.startsWith('#/post/')) router();
+  } catch (e) {
+    POSTS_READY = false;
+    showLoadError(e);
+  }
+}
+
+// 按需 fetch 单篇文章正文（带缓存）
+async function loadPostContent(post) {
+  if (post.content != null) return post.content;
+  try {
+    const res = await fetch('./posts/' + post.file);
+    if (!res.ok) throw new Error('post ' + res.status);
+    const txt = await res.text();
+    post.content = txt;
+    return txt;
+  } catch (e) {
+    post.content = '## 加载失败\n\n文章 `' + post.file + '` 无法读取。' +
+      '\n\n> 如果你是本地双击打开 index.html，请改用本地服务器预览（见 README）。\n> 部署到 GitHub Pages 后此问题不会出现。';
+    return post.content;
+  }
+}
+
+/* 旧的内嵌文章数据已迁移至 posts/*.md。以下原 9 篇内容作为注释保留，不再使用。
+const _LEGACY_POSTS_REMOVED = [
+  {
+    id: "mathmate-build",
+    title: "带队造 MathMate：一个数学智能助手是怎么跑起来的",
+    desc: "从需求拆解、Prompt 设计到工程落地，复盘作为队长带一个 AI 数学助手项目全程踩过的坑与收获。",
+    cat: "tech",
+    date: "2026-04-20",
+    tags: ["AI", "项目复盘", "Prompt"],
+    read: "12 min",
+    content: `## 缘起
+
+MathMate 是我以**队长身份**带队做的数学智能助手，目标是帮学生讲明白一道题"为什么这么解"。本文复盘整个项目的关键决策。
+
+## 第一步：想清楚它到底解决什么
+
+很多"AI 解题"产品其实只是把答案甩给你。我们不想做下一个答案生成器，而是想做**讲解者**——它会拆步骤、会反问、会在你卡住时给提示。
+
+> 真正的学习发生在"差点想明白"的瞬间，AI 的任务是把学生推到那个瞬间，而不是替他越过。
+
+## 工程拆解
+
+整个系统分成三层：
+
+- **意图层**：识别用户是"想看完整解法"还是"只想被点拨一下"
+- **推理层**：调用大模型 + 结构化 Prompt，强制输出"步骤 + 每步依据"
+- **校验层**：对关键数值步骤做二次校验，降低幻觉
+
+\`\`\`python
+# 结构化输出的核心约束
+schema = {
+    "steps": [
+        {"desc": str, "basis": str, "result": str}
+    ],
+    "final_answer": str,
+    "hints": [str]
+}
+\`\`\`
+
+## Prompt 是一半的工程量
+
+我们花了大量时间在 Prompt 上。最有效的两个技巧：
+
+1. **角色锚定**：让它扮演"只会逐步引导、绝不直接给答案的家教"
+2. **思维链可见化**：要求每一步都写出"为什么这么做"
+
+## 收获
+
+项目最终拿了希沃比赛三等奖、江苏中国移动杯复赛。但比奖更值钱的是——我第一次完整跑通了"从想法到落地到比赛"的全流程。
+
+**给同样想带队做 AI 项目的同学一句话**：先想清楚你解决谁的问题，再谈技术。`
+  },
+  {
+    id: "mcm-s-prize",
+    title: "美赛 S 奖复盘：数学建模教我的三件事",
+    desc: "作为队长带队打美赛拿了 S 奖。比起结果，建模那四天里学到的工程节奏和团队协作更值得记下来。",
+    cat: "tech",
+    date: "2026-02-18",
+    tags: ["数模", "美赛", "团队"],
+    read: "10 min",
+    content: `## 四天，一道题，三个人
+
+美赛是 96 小时高强度的脑力马拉松。我们队最后拿了 **S 奖**，春季也入选了校数模校队。这里不聊题目细节，只复盘方法论。
+
+## 第一件：建模之前先"翻译"问题
+
+拿到题目我们花了整整半天没碰公式，只做一件事——**把自然语言的问题翻成数学语言**。
+
+- 谁是决策变量？
+- 目标是什么？最大化 / 最小化？
+- 约束在哪里？
+
+翻译清楚的那一刻，模型选型几乎自动就出来了。
+
+## 第二件：分工不是切任务，是切责任
+
+| 角色 | 负责的东西 |
+|------|-----------|
+| 建模 | 把问题变成方程 |
+| 编程 | 把方程变成数字 |
+| 写作 | 把数字变成故事 |
+
+三个人不是各干各的，而是**对彼此的产出负责**。建模的人要确保编程能实现，编程的要确保写作能讲清。
+
+## 第三件：摘要决定 80% 的命运
+
+评委先看摘要。我们最后留出 6 小时专门打磨摘要——用三句话讲清：做了什么、怎么做、结论是什么。
+
+\`\`\`
+好的摘要 = 问题 + 方法 + 结论 + 一个让人想读下去的钩子
+\`\`\`
+
+## 写在最后
+
+数模最迷人的不是拿奖，是那种**四天里把一团乱麻搓成一根线**的快感。`
+  },
+  {
+    id: "acm-bronze",
+    title: "津冀 ACM 铜牌：从只会刷题到会打比赛",
+    desc: "算法竞赛和"会做算法题"是两回事。聊聊拿铜牌那场比赛里，我是怎么从"刷题玩家"转变成"比赛选手"的。",
+    cat: "tech",
+    date: "2026-04-05",
+    tags: ["ACM", "算法", "竞赛"],
+    read: "8 min",
+    content: `## 刷题 vs 比赛
+
+刷题是单人作战，时间无限；比赛是限时多人协作。我在津冀 ACM 拿了**铜牌**，最大的转变是——学会**放弃**。
+
+## 比赛中的关键决策
+
+比赛 5 小时，题目十几道。不可能全做，关键是**快速判断哪些题该碰、哪些题该放**。
+
+我们队的策略：
+
+1. 前 30 分钟：三人各自通读，给每题打难度分
+2. 中段：集中火力做"中低难度"题，先把保底分拿到
+3. 最后 1 小时：挑一道高分难题冲一下
+
+## 一个反直觉的发现
+
+**读题比写代码重要**。有好几道题我们卡在"没读懂题意"上，一旦读懂，代码半小时就出来了。
+
+> 竞赛里 70% 的 bug，根源是题意没理解透。
+
+## 训练方法
+
+- **专题训练**而不是随机刷：一周主攻图论，下周主攻 DP
+- **复盘比刷新题重要**：一道题想不通就看题解，但**看懂后必须重写一遍**
+- **打模拟赛**：限时训练节奏感，这是 solo 刷题练不出来的
+
+## 小结
+
+铜牌不算高，但它让我确认了一件事：**算法竞赛是工程思维，不是数学天才的专利**。`
+  },
+  {
+    id: "cambridge-ai",
+    title: "剑桥 AI 研学营笔记：关于学习方式的一次震动",
+    desc: "去剑桥参加 AI 研学营，拿到导师推荐信并作为优秀学员在高顿宣讲。但最让我受触动的，是他们"如何学习"的方式。",
+    cat: "life",
+    date: "2026-03-10",
+    tags: ["游学", "剑桥", "AI"],
+    read: "9 min",
+    content: `## 不是去"听课"，是去"被震动"
+
+剑桥 AI 研学营那段时间，我拿到了导师推荐信，也作为优秀学员去高顿做了一次宣讲。但回想起来，最值钱的不是这些证书，而是**他们对"学习"这件事的态度**。
+
+## 第一个震动：问题比答案重要
+
+国内训练久了，习惯了"给答案"。在剑桥，导师更在意**你怎么提问题**。
+
+- 你为什么觉得这是个问题？
+- 这个问题别人问过吗？
+- 如果没问过，为什么？
+
+> 一个好问题，往往比十个标准答案更接近真理。
+
+## 第二个震动：知识的"上游意识"
+
+他们鼓励我们读**原始论文**而不是二手解读。一开始很痛苦，但慢慢发现——二手解读会过滤掉作者真正的思考过程，而那个过程才是最值钱的部分。
+
+\`\`\`
+二手知识 = 结论
+一手知识 = 结论 + 作者的挣扎 + 为什么这么想
+\`\`\`
+
+## 第三个震动：讲给别人听，才算真懂
+
+宣讲那次，我被要求把一个 AI 概念讲给完全不懂的人听。准备的过程让我意识到——**我以前以为自己懂的东西，其实只是"眼熟"**。
+
+## 写在最后
+
+这次研学最大的收获不是一个推荐信，而是**一套新的学习坐标**：
+- 多问"为什么"，少记"是什么"
+- 多读源头，少看解读
+- 多讲给别人听，少自我感动`
+  },
+  {
+    id: "nk-first-year",
+    title: "南开大一上：从高中尖子到大学新生的重新校准",
+    desc: "进入南开软件学院的第一个学期。高中是尖子，大学要重新证明自己——记录这段身份重塑的过程。",
+    cat: "life",
+    date: "2026-01-15",
+    tags: ["南开", "大学", "成长"],
+    read: "7 min",
+    content: `## 一个意料之中的"落差"
+
+高中我是数学课代表、培优课堂组织负责人、数学社负责人，习惯了"在前面的位置"。到了南开，周围全是各路高手，**第一次测验就感受到了什么叫"被平均"**。
+
+## 重新定义"优秀"
+
+高中阶段的优秀是**单维度**的——分数。大学的优秀是多维度的：
+
+- 课业是底线，不是全部
+- 项目、比赛、社团、人脉，每个维度都在加分
+- 不再是"考最高分"，而是"成为一个完整的人"
+
+## 我做了几件事
+
+1. **加入了军事协会、双创协会、院学生会**——逼自己跳出"做题家"的舒适区
+2. **坚持长跑**——马拉松训练成了我整理思绪的方式
+3. **主动当"组织者"**——延续高中组织培优课堂的经验，在社团里也挑大梁
+
+## 一个意外的发现
+
+**大学最稀缺的不是聪明，是"靠谱"**。准时、说到做到、能交付——这些"无聊"的品质，比 IQ 更值钱。
+
+> 高中培养你的解题能力，大学培养你的交付能力。
+
+## 写给同样大一迷茫的你
+
+落差感是好事，它说明你站在了更高的人群里。**别急着证明自己，先观察、再校准、然后发力**。`
+  },
+  {
+    id: "high-school-elite",
+    title: "回头看英才计划：那一年给了我什么",
+    desc: "高二入选中学生英才计划，在内蒙古大学完成数学学科一年期培养，还赴日交流。这是改变我整个人生轨迹的一年。",
+    cat: "life",
+    date: "2025-12-08",
+    tags: ["英才计划", "数学", "回忆"],
+    read: "8 min",
+    content: `## 入选
+
+2023 年我入选了中国科协、教育部共同组织的**中学生英才计划**，在内蒙古大学完成了一年期的数学培养。同年 12 月，被选拔参加国际交流活动，**赴日本交流了一周**。
+
+回头看，这是改变我整个人生轨迹的一年。
+
+## 大学课堂的初体验
+
+英才计划让我**提前一年接触了大学数学的思维方式**：
+
+- 不再是"算出一个数"，而是"证明一个命题"
+- 不再追求"快"，而是追求"严"
+- 老师不喂饭，要自己啃文献
+
+\`\`\`
+高中数学：给你一把钥匙，让你开锁
+大学数学：给你一块铁，让你自己打钥匙
+\`\`\`
+
+## 日本交流的冲击
+
+赴日那一周最大的冲击不是技术，是**他们对待"提问"的态度**。
+
+日本学生提问非常自然，没有"问错了会不会丢人"的压力。而我们这边，提问前总是要先组织半天措辞。
+
+> 一个不敢提问的学习环境，本身就是低效的。
+
+## 这一年留下的东西
+
+- **一个真正热爱数学的内核**——不是为了分数，是为了那种"想通了的快感"
+- **一群志同道合的朋友**——大家现在散落在各高校，但都还在做研究
+- **一种"我能做研究"的自信**——这是高中课本给不了的
+
+## 给学弟学妹的话
+
+如果你有机会参加英才计划、强基计划之类的项目，**一定要去**。它给你的不是知识，是**一种你以前不知道存在的生活方式**。`
+  },
+  {
+    id: "self-driven-learning",
+    title: "AI 时代，"自学能力"还值钱吗？",
+    desc: "大模型能瞬间给你答案，那"自己推导一遍"还有意义吗？我在 mathmate 项目里得到一个反直觉的结论。",
+    cat: "idea",
+    date: "2026-03-25",
+    tags: ["AI", "思考", "学习"],
+    read: "10 min",
+    content: `## 一个真实的两难
+
+做 MathMate 的时候，团队内部吵过一个问题：**AI 到底该不该直接给学生答案？**
+
+给——省时间；不给——学生学不到东西。这个争论背后，其实是更大的问题：
+
+> 当 AI 能瞬间给出答案，"自学"这件事的价值在哪里？
+
+## 我的结论：价值不在"得到答案"，在"形成路径"
+
+答案本身在贬值。**真正增值的是"从问题到答案的那条路径"**。
+
+- AI 给你答案：你得到一个点
+- 自己推导：你得到一条**可复用的路径**
+
+下次遇到类似问题，AI 给你的还是点，但你脑子里的路径能**迁移**。
+
+\`\`\`
+知识 = 答案 × 路径
+AI 让"答案"贬值，但"路径"反而更稀缺
+\`\`\`
+
+## 那自学还有意义吗？
+
+有，但**自学的目的要换**：
+
+- ❌ 旧目的：记住答案
+- ✅ 新目的：训练出"能找到答案的大脑"
+
+具体怎么做：
+
+1. **先用 AI 拿到答案**，然后**关掉 AI 自己重推一遍**
+2. **学的时候多问"为什么这么做"**，少问"答案是什么"
+3. **把 AI 当陪练而不是替身**——它出题，你做；它点评
+
+## 一个反直觉的预测
+
+AI 越强，**真正会自学的人反而越值钱**。因为大部分人会把"AI 给的答案"误当成"自己懂的东西"，而少数坚持自己推导的人，会拥有别人拿不走的路径库。
+
+## 写在最后
+
+工具变强，不代表手就该闲着。**最强的杠杆，永远是那个会使用工具的大脑**。`
+  },
+  {
+    id: "captain-leadership",
+    title: "当队长这件事：从"自己行"到"带大家行"",
+    desc: "高中组织培优课堂、大学带队打美赛和做项目，我反复在学同一件事——怎么让一群人一起往前走。",
+    cat: "idea",
+    date: "2026-02-28",
+    tags: ["领导力", "团队", "思考"],
+    read: "9 min",
+    content: `## 一个被忽略的能力
+
+从高中到现在，我反复在做一件事：**当队长**。
+
+- 高中：年级培优课堂组织负责人、数学社负责人
+- 大学：美赛队长、MathMate 队长、南风逐梦宣讲队长
+
+我慢慢意识到，"当队长"是一种**被严重低估的硬技能**。
+
+## 自己行 ≠ 带大家行
+
+这是最大的认知颠覆。
+
+**自己行**靠的是能力；**带大家行**靠的是另一套东西：
+
+| 自己行 | 带大家行 |
+|--------|---------|
+| 提升 IQ | 提升沟通 |
+| 把题做对 | 把人放对位置 |
+| 追求完美 | 追求可交付 |
+| 单兵作战 | 让每个人发光 |
+
+## 队长真正在做的事
+
+复盘下来，我作为队长 80% 的时间在做三件事：
+
+1. **拆任务**——把一个大目标拆成每个人能接住的小块
+2. **挡子弹**——队友卡住时，第一个顶上去的不是技术，是情绪
+3. **扛结果**——赢了归团队，输了归自己
+
+> 队长不是最强的那个人，是**让最强的人愿意一起干**的那个人。
+
+## 一个我踩过的坑
+
+我曾经因为"自己做得快"就抢过来自己做。结果——**我累死，队友没成长，团队反而更脆**。
+
+后来学到一句：**"宁可慢一点教会，也不要图快自己干"**。短期慢，长期稳。
+
+## 写给同样在带团队的人
+
+如果你也常当队长，记住：**你的产出不是你做了多少，是你的团队做了多少**。`
+  },
+  {
+    id: "night-thinking",
+    title: "凌晨写代码最顺，可能不是因为夜深",
+    desc: "我长期觉得自己"夜间效率高"。直到最近认真观察了一下，发现真相没那么浪漫——但也更有用。",
+    cat: "idea",
+    date: "2026-01-30",
+    tags: ["思考", "效率", "反常识"],
+    read: "6 min",
+    content: `## 一个长期被美化的现象
+
+我一直觉得自己是"夜猫子型"——凌晨写代码特别顺，白天特别困。
+
+直到有一天，我认真记录了一周的工作日志，发现了一个**不那么浪漫的真相**。
+
+## 真相：不是夜深效率高，是"没人打扰"
+
+我把日志按时间段拆开看：
+
+- 白天：消息、会议、社团事务不断
+- 凌晨：**绝对的安静**
+
+效率差异的本质不是时间，是**注意力密度**。
+
+\`\`\`
+不是 22:00 让你高效
+是 22:00 之后没人找你
+\`\`\`
+
+## 那白天能复刻这种安静吗？
+
+我试了几个方法，发现有效的：
+
+1. **主动断联**：把 IM 设勿扰，告诉队友"我专注 2 小时"
+2. **环境切换**：去图书馆而不是宿舍
+3. **任务切块**：白天做沟通类，晚上做深度类——**顺性而为**
+
+## 一个反常识的结论
+
+**"我是夜猫子"可能是一种自我暗示**。当你深信自己只能夜间高效，白天就会下意识地不专注。
+
+## 我现在的做法
+
+不再神化"夜战"。能早起安静地干完两小时，比熬夜到凌晨三点健康得多，**产出也差不多**。
+
+> 与其追求"夜深人静的灵感"，不如主动给自己创造"白天的安静"。`
+  }
+];
+注释结束 —— 旧数据不再使用 */
+
+/* ============================================================
+ * 项目数据
+ * ============================================================ */
+const PROJECTS = [
+  {
+    icon: "∑",
+    title: "MathMate 数学智能助手",
+    role: "队长 · 全栈 + Prompt 工程",
+    award: "希沃三等奖 · 移动杯复赛",
+    desc: "一个不只是给答案、而是讲明白「为什么这么解」的 AI 数学助手。负责需求拆解、Prompt 设计、结构化输出校验和团队统筹。",
+    tech: ["Python", "LLM", "Prompt", "全栈"],
+    links: [
+      { label: "演示视频", url: "https://www.bilibili.com/video/BV1EfLJ6bEnw" },
+      { label: "项目复盘", url: "#/post/mathmate-build" }
+    ]
+  },
+  {
+    icon: "🏆",
+    title: "美赛 MCM/ICM 建模",
+    role: "队长 · 建模 + 摘要",
+    award: "S 奖 · 校数模校队",
+    desc: "96 小时高强度建模竞赛，负责问题翻译、模型选型、摘要打磨与团队节奏。带队拿到 S 奖并入选南开校数模校队。",
+    tech: ["数学建模", "Python", "LaTeX", "团队协作"],
+    links: [
+      { label: "复盘文章", url: "#/post/mcm-s-prize" }
+    ]
+  },
+  {
+    icon: "⚙",
+    title: "津冀 ACM 程序设计竞赛",
+    role: "算法选手",
+    award: "铜牌",
+    desc: "限时多人协作的算法竞赛。从「刷题玩家」转变成「比赛选手」，学会读题、放弃、协作和限时决策。",
+    tech: ["C++", "算法", "数据结构", "竞赛"],
+    links: [
+      { label: "复盘文章", url: "#/post/acm-bronze" }
+    ]
+  },
+  {
+    icon: "★",
+    title: "个人数字花园 (本站)",
+    role: "独立开发",
+    award: "持续构建中",
+    desc: "一个终端美学的单文件博客系统：自带 Markdown 渲染器、hash 路由、文章详情页、TOC、明暗主题。零构建、双击即开。",
+    tech: ["HTML/CSS/JS", "SPA", "Markdown"],
+    links: [
+      { label: "GitHub", url: "https://github.com/mzk-C4" }
+    ]
+  }
+];
+
+/* ============================================================
+ * 时间轴数据（倒序：最近在前）
+ * ============================================================ */
+const TIMELINE = [
+  { date: "2026.04", title: "津冀 ACM 铜牌", desc: "参加津冀地区联合 ACM 程序设计竞赛，拿到铜牌。从刷题玩家转向比赛选手。", tags: ["ACM", "算法"], now: false },
+  { date: "2026.04", title: "MathMate 项目连斩", desc: "带队做的数学智能助手连入多个比赛：希沃比赛三等奖、江苏中国移动杯复赛、AIGC/4C/校长杯人工智能专项赛。", tags: ["AI", "队长"], now: false },
+  { date: "2026.03", title: "剑桥 AI 研学营", desc: "入选剑桥 AI 研学营，获导师推荐信，并作为优秀学员在高顿进行宣讲。", tags: ["游学", "AI"], now: false },
+  { date: "2026.02", title: "美赛 S 奖 + 数模校队", desc: "作为队长带队参加数学建模美赛取得 S 奖，春季学期入选南开校数模校队。", tags: ["数模", "美赛"], now: false },
+  { date: "2025.09", title: "入学南开大学", desc: "进入南开大学软件学院。加入军事协会、双创协会、院学生会，开始大学生活。", tags: ["南开", "软件学院"], now: false },
+  { date: "2024.10", title: "数奥省二 + 化奥省三", desc: "全国中学生数学奥林匹克竞赛省级二等奖，第 38 届中国化学奥林匹克竞赛省级三等奖。", tags: ["竞赛", "数学", "化学"], now: false },
+  { date: "2023.12", title: "英才计划赴日交流", desc: "入选中学生英才计划国际交流活动，赴日本进行为期一周的交流。", tags: ["英才计划", "日本"], now: false },
+  { date: "2023", title: "英才计划一年期培养", desc: "入选中国科协、教育部共同组织的中学生英才计划，在内蒙古大学完成数学学科一年期培养。", tags: ["英才计划", "数学"], now: false },
+  { date: "2023.04", title: "交大学森挑战计划", desc: "完成上海交通大学学森挑战计划《Python 与语言数学科学》，获优秀学员称号。", tags: ["Python", "SJTU"], now: false },
+  { date: "2022.12", title: "NEPTS 内蒙古一等奖", desc: "全国中学生英语能力评测（NEPTS）高一年级组内蒙古一等奖。", tags: ["英语", "NEPTS"], now: false }
+];
+
+/* ============================================================
+ * 友链数据
+ * TODO: 替换为你自己的友邻。留空数组则显示「暂时还没有友邻」占位。
+ * ============================================================ */
+const FRIENDS = [
+  { name: "南开大学", desc: "允公允能，日新月异", url: "https://www.nankai.edu.cn", initial: "南" },
+  { name: "GitHub @mzk-C4", desc: "我的代码仓库", url: "https://github.com/mzk-C4", initial: "G" },
+  { name: "B站 · markdown的生活", desc: "我的视频主页", url: "https://space.bilibili.com/1173185697", initial: "B" }
+  // 在这里继续加：{ name: "朋友名字", desc: "一句话介绍", url: "...", initial: "字" }
+];
+
+/* ============================================================
+ * 路由：首页 / 文章详情
+ * ============================================================ */
+const CAT_LABEL = { tech: '技术更新', life: '生活随笔', idea: '头脑风暴' };
+const CAT_ORDER = ['tech', 'life', 'idea'];
+
+const homeView = document.getElementById('homeView');
+const postView = document.getElementById('postView');
+const progressBar = document.getElementById('progressBar');
+
+function getPostById(id) {
+  return POSTS.find(p => p.id === id);
+}
+
+// 渲染文章详情（异步：正文按需 fetch）
+async function renderPost(post) {
+  const idx = POSTS.findIndex(p => p.id === post.id);
+  const prev = POSTS[idx - 1];
+  const next = POSTS[idx + 1];
+
+  // 先渲染骨架（含加载占位）
+  postView.innerHTML = `
+    <button class="post-back" id="postBack">返回文章列表</button>
+    <header class="article-head">
+      <span class="article-cat" data-cat="${post.cat}">${CAT_LABEL[post.cat]}</span>
+      <h1>${post.title}</h1>
+      <div class="article-meta">
+        <span>发布 · ${post.date}</span>
+        <span>阅读 · ${post.read}</span>
+        <span>作者 · 马兆坤</span>
+      </div>
+    </header>
+    <div class="article-body">
+      <div class="article-content"><p class="loading">加载正文中…</p></div>
+    </div>
+  `;
+  document.getElementById('postBack').addEventListener('click', () => { location.hash = ''; });
+  postView.classList.add('show');
+
+  // 异步加载正文
+  const raw = await loadPostContent(post);
+  const contentHtml = md(raw);
+
+  // 提取 h2/h3 生成目录
+  const tmp = document.createElement('div');
+  tmp.innerHTML = contentHtml;
+  const heads = [...tmp.querySelectorAll('h2, h3')];
+  heads.forEach((h, i) => { h.id = 'sec-' + i; });
+  const tocItems = heads.map((h, i) => {
+    const level = h.tagName === 'H2' ? 2 : 3;
+    return `<li data-level="${level}"><a href="#sec-${i}" data-toc="${i}">${h.textContent}</a></li>`;
+  }).join('');
+
+  // 正文就绪，用完整内容覆盖骨架
+  postView.innerHTML = `
+    <button class="post-back" id="postBack">返回文章列表</button>
+    <header class="article-head">
+      <span class="article-cat" data-cat="${post.cat}">${CAT_LABEL[post.cat]}</span>
+      <h1>${post.title}</h1>
+      <div class="article-meta">
+        <span>发布 · ${post.date}</span>
+        <span>阅读 · ${post.read}</span>
+        <span>作者 · 马兆坤</span>
+      </div>
+    </header>
+    <div class="article-body">
+      <div class="article-content">${tmp.innerHTML}</div>
+      <aside class="article-toc" id="articleToc">
+        <div class="toc-title">// 目录</div>
+        <ul>${tocItems}</ul>
+      </aside>
+    </div>
+    <div class="article-foot">
+      <div class="article-tags">
+        ${post.tags.map(t => `<span data-tag="${t}">${t}</span>`).join('')}
+      </div>
+      <div class="adjacent">
+        <a class="prev" ${prev ? `href="#/post/${prev.id}"` : 'style="visibility:hidden"'}>
+          <div class="adj-label">← 上一篇</div>
+          <div class="adj-title">${prev ? prev.title : ''}</div>
+        </a>
+        <a class="next" ${next ? `href="#/post/${next.id}"` : 'style="visibility:hidden"'}>
+          <div class="adj-label">下一篇 →</div>
+          <div class="adj-title">${next ? next.title : ''}</div>
+        </a>
+      </div>
+    </div>
+  `;
+
+  // 返回按钮
+  document.getElementById('postBack').addEventListener('click', () => {
+    location.hash = '';
+  });
+
+  // 标签点击 → 返回首页 + 搜索该标签
+  postView.querySelectorAll('.article-tags span').forEach(el => {
+    el.addEventListener('click', () => {
+      location.hash = '';
+      setTimeout(() => {
+        search.value = el.dataset.tag;
+        applyFilter();
+        document.getElementById('posts').scrollIntoView({ behavior: 'smooth' });
+      }, 60);
+    });
+  });
+
+  // TOC 滚动高亮
+  setupTocScroll(heads);
+}
+
+// TOC 滚动监听
+function setupTocScroll(heads) {
+  if (!heads.length) return;
+  const tocLinks = postView.querySelectorAll('.article-toc a[data-toc]');
+  function updateToc() {
+    const y = window.scrollY + 120;
+    let activeIdx = 0;
+    heads.forEach((h, i) => { if (h.offsetTop <= y) activeIdx = i; });
+    tocLinks.forEach((a, i) => a.classList.toggle('active', i === activeIdx));
+  }
+  window.addEventListener('scroll', updateToc);
+  updateToc();
+}
+
+// 路由分发
+function router() {
+  const hash = location.hash;
+  const match = hash.match(/^#\/post\/(.+)$/);
+  if (match) {
+    // manifest 还没加载完：先显示加载态，loadManifest 完成后会再次触发 router
+    if (!POSTS_READY) {
+      homeView.style.display = 'none';
+      postView.innerHTML = '<div class="article-content"><p class="loading">正在拉取文章列表…</p></div>';
+      postView.classList.add('show');
+      return;
+    }
+    const post = getPostById(match[1]);
+    if (post) {
+      homeView.style.display = 'none';
+      postView.classList.add('show');
+      progressBar.classList.add('show');
+      document.title = `${post.title} · 马兆坤 // DevLog`;
+      document.querySelector('main').scrollIntoView();
+      window.scrollTo({ top: 0 });
+      renderPost(post);  // async，内部会先显示骨架再填充正文
+      updateProgress();
+      return;
+    }
+    // id 不存在
+    homeView.style.display = 'none';
+    postView.innerHTML = `
+      <button class="post-back" onclick="location.hash=''">返回文章列表</button>
+      <div class="empty show" style="display:block">
+        <div class="big">404</div>
+        <p>这篇文章不存在 — <code>${match[1]}</code></p>
+      </div>`;
+    postView.classList.add('show');
+    return;
+  }
+  // 首页
+  postView.classList.remove('show');
+  postView.innerHTML = '';
+  homeView.style.display = '';
+  progressBar.classList.remove('show');
+  document.title = '马兆坤 // DevLog';
+  const anchor = hash.replace(/^#/, '');
+  if (['posts', 'projects', 'timeline', 'tags', 'friends', 'about'].includes(anchor)) {
+    // 浏览器原生处理锚点跳转
+  }
+}
+
+window.addEventListener('hashchange', router);
+
+/* ============================================================
+ * 首页：文章列表 / 筛选 / 标签云（保留原逻辑，卡片改为可点击进详情）
+ * ============================================================ */
+const grid = document.getElementById('postsGrid');
+const empty = document.getElementById('empty');
+const countEl = document.getElementById('postCount');
+const statPosts = document.getElementById('statPosts');
+const statTags = document.getElementById('statTags');
+
+function renderPosts(list) {
+  grid.innerHTML = '';
+  if (list.length === 0) {
+    empty.classList.add('show');
+    return;
+  }
+  empty.classList.remove('show');
+  list.forEach(p => {
+    const card = document.createElement('article');
+    card.className = 'post';
+    card.dataset.cat = p.cat;
+    card.innerHTML = `
+      <div class="post-head">
+        <span class="post-cat" data-cat="${p.cat}">${CAT_LABEL[p.cat]}</span>
+        <span class="post-date">${p.date}</span>
+      </div>
+      <h3>${p.title}</h3>
+      <p>${p.desc}</p>
+      <div class="post-foot">
+        <div class="post-tags">${p.tags.map(t => `<span>${t}</span>`).join('')}</div>
+        <span class="post-read">${p.read}</span>
+      </div>
+    `;
+    card.addEventListener('click', () => {
+      location.hash = `/post/${p.id}`;
+    });
+    grid.appendChild(card);
+  });
+}
+
+/* ============== 分类筛选计数 ============== */
+function updateCounts() {
+  const counts = { all: POSTS.length, tech: 0, life: 0, idea: 0 };
+  POSTS.forEach(p => counts[p.cat]++);
+  document.querySelectorAll('.filter-chip').forEach(chip => {
+    const k = chip.dataset.filter;
+    chip.querySelector('.num').textContent = counts[k];
+  });
+  countEl.textContent = `共 ${POSTS.length} 篇`;
+  statPosts.textContent = POSTS.length;
+}
+
+/* ============== 标签云 ============== */
+function renderTagCloud() {
+  const cloud = document.getElementById('tagCloud');
+  const tagMap = {};
+  POSTS.forEach(p => p.tags.forEach(t => tagMap[t] = (tagMap[t] || 0) + 1));
+  statTags.textContent = Object.keys(tagMap).length;
+  cloud.innerHTML = Object.entries(tagMap)
+    .sort((a, b) => b[1] - a[1])
+    .map(([t, n]) => `<span data-tag="${t}">#${t}<span class="n">${n}</span></span>`)
+    .join('');
+  cloud.querySelectorAll('span').forEach(el => {
+    el.addEventListener('click', () => {
+      search.value = el.dataset.tag;
+      applyFilter();
+    });
+  });
+}
+
+/* ============== 筛选逻辑 ============== */
+let currentFilter = 'all';
+const search = document.getElementById('search');
+
+function applyFilter() {
+  const q = search.value.trim().toLowerCase();
+  const filtered = POSTS.filter(p => {
+    const matchCat = currentFilter === 'all' || p.cat === currentFilter;
+    const matchQ = !q ||
+      p.title.toLowerCase().includes(q) ||
+      p.desc.toLowerCase().includes(q) ||
+      p.tags.some(t => t.toLowerCase().includes(q));
+    return matchCat && matchQ;
+  });
+  renderPosts(filtered);
+  countEl.textContent = `共 ${filtered.length} 篇 ${q ? '· 匹配 "' + q + '"' : ''}`;
+}
+
+/* 分类按钮 */
+document.querySelectorAll('.filter-chip').forEach(chip => {
+  chip.addEventListener('click', () => {
+    document.querySelectorAll('.filter-chip').forEach(c => c.classList.remove('active'));
+    chip.classList.add('active');
+    currentFilter = chip.dataset.filter;
+    applyFilter();
+  });
+});
+
+/* 搜索 */
+let searchTimer;
+search.addEventListener('input', () => {
+  clearTimeout(searchTimer);
+  searchTimer = setTimeout(applyFilter, 150);
+});
+
+/* ============== 主题切换 ============== */
+const themeToggle = document.getElementById('themeToggle');
+const root = document.documentElement;
+
+function setTheme(t) {
+  root.dataset.theme = t;
+  themeToggle.textContent = t === 'dark' ? '☾' : '☀';
+  localStorage.setItem('blog-theme', t);
+}
+
+themeToggle.addEventListener('click', () => {
+  setTheme(root.dataset.theme === 'dark' ? 'light' : 'dark');
+});
+
+/* 初始化主题 */
+const saved = localStorage.getItem('blog-theme');
+if (saved) setTheme(saved);
+else if (window.matchMedia('(prefers-color-scheme: light)').matches) setTheme('light');
+
+/* ============== 阅读进度条 ============== */
+function updateProgress() {
+  if (!postView.classList.contains('show')) return;
+  const h = document.documentElement;
+  const scrolled = h.scrollTop;
+  const total = h.scrollHeight - h.clientHeight;
+  const pct = total > 0 ? (scrolled / total) * 100 : 0;
+  progressBar.style.width = pct + '%';
+}
+window.addEventListener('scroll', updateProgress);
+
+/* ============== 导航高亮（仅首页生效） ============== */
+const navLinks = document.querySelectorAll('.nav-menu a');
+function updateNavSpy() {
+  if (homeView.style.display === 'none') return; // 详情页不高亮
+  // 按 DOM 顺序排列（亮点墙无 id 不参与；tags 无导航项但不影响）
+  const sections = ['projects', 'posts', 'timeline', 'tags', 'friends', 'about'].map(id => document.getElementById(id)).filter(Boolean);
+  const y = window.scrollY + 120;
+  let active = 'projects';
+  sections.forEach(s => { if (s && s.offsetTop <= y) active = s.id; });
+  navLinks.forEach(a => a.classList.toggle('active', a.getAttribute('href') === '#' + active));
+}
+window.addEventListener('scroll', updateNavSpy);
+
+/* 品牌点击：如果当前在详情页，先回首页 */
+document.querySelector('.brand').addEventListener('click', (e) => {
+  if (location.hash.startsWith('#/post/')) {
+    e.preventDefault();
+    location.hash = '';
+  }
+});
+
+/* ============== 启动 ============== */
+// POSTS 由 loadManifest 异步填充，这里不直接调用 updateCounts/renderTagCloud/applyFilter
+// （它们会在 loadManifest 成功后被调用）
+
+/* ---- 加载状态 UI ---- */
+function showLoader() {
+  const grid = document.getElementById('postsGrid');
+  if (grid) {
+    grid.innerHTML = `
+      <div class="skeleton-card reveal in"></div>
+      <div class="skeleton-card reveal in"></div>
+      <div class="skeleton-card reveal in"></div>
+    `;
+  }
+  document.getElementById('postCount').textContent = '加载中…';
+}
+function hideLoader() {
+  const grid = document.getElementById('postsGrid');
+  if (grid) {
+    grid.querySelectorAll('.skeleton-card').forEach(el => el.remove());
+  }
+}
+function showLoadError(err) {
+  const grid = document.getElementById('postsGrid');
+  if (grid) {
+    grid.innerHTML = '';
+  }
+  const empty = document.getElementById('empty');
+  empty.classList.add('show');
+  empty.querySelector('.big').textContent = 'X_X';
+  empty.querySelector('p').innerHTML = `文章加载失败：<code>${err.message}</code><br>
+    如果你是本地双击打开 index.html，请用本地服务器预览（见 README）。`;
+  document.getElementById('postCount').textContent = '加载失败';
+  console.error('[DevLog] manifest 加载失败:', err);
+}
+
+/* ============================================================
+ * C 板块渲染：项目 / 时间轴 / 友链
+ * ============================================================ */
+// 项目卡片
+(function renderProjects() {
+  const grid = document.getElementById('projectsGrid');
+  grid.innerHTML = PROJECTS.map(p => `
+    <div class="project-card reveal">
+      ${p.award ? `<span class="project-award">${p.award}</span>` : ''}
+      <div class="project-icon">${p.icon}</div>
+      <h3>${p.title}</h3>
+      <div class="project-role">// ${p.role}</div>
+      <p>${p.desc}</p>
+      <div class="project-tech">${p.tech.map(t => `<span>${t}</span>`).join('')}</div>
+      <div class="project-links">
+        ${p.links.map(l => `<a href="${l.url}" ${l.url.startsWith('http') ? 'target="_blank" rel="noopener"' : ''}>${l.label} ↗</a>`).join('')}
+      </div>
+    </div>
+  `).join('');
+})();
+
+// 时间轴
+(function renderTimeline() {
+  const list = document.getElementById('timelineList');
+  list.innerHTML = TIMELINE.map(t => `
+    <div class="tl-item reveal ${t.now ? 'now' : ''}">
+      <div class="tl-date">${t.date}</div>
+      <div class="tl-title">${t.title}</div>
+      <div class="tl-desc">${t.desc}</div>
+      <div class="tl-tags">${t.tags.map(x => `<span>${x}</span>`).join('')}</div>
+    </div>
+  `).join('');
+})();
+
+// 友链
+(function renderFriends() {
+  const grid = document.getElementById('friendsGrid');
+  if (!FRIENDS.length) {
+    grid.innerHTML = '<div class="friends-empty">// 暂时还没有友邻 — 在 FRIENDS 数组里添加吧</div>';
+    return;
+  }
+  grid.innerHTML = FRIENDS.map(f => `
+    <a class="friend-card reveal" href="${f.url}" target="_blank" rel="noopener">
+      <div class="friend-avatar">${f.initial}</div>
+      <div class="friend-info">
+        <div class="fname">${f.name}</div>
+        <div class="fdesc">${f.desc}</div>
+      </div>
+    </a>
+  `).join('');
+})();
+
+/* ============================================================
+ * D 视觉：滚动入场动画 (IntersectionObserver)
+ * ============================================================ */
+const reveals = document.querySelectorAll('.reveal');
+if ('IntersectionObserver' in window) {
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        e.target.classList.add('in');
+        io.unobserve(e.target);
+      }
+    });
+  }, { threshold: 0.1, rootMargin: '0px 0px -40px 0px' });
+  reveals.forEach(el => io.observe(el));
+} else {
+  // 降级：直接显示
+  reveals.forEach(el => el.classList.add('in'));
+}
+
+// 文章卡片也加入场动画（动态生成，需在渲染后标记）
+function tagReveals() {
+  document.querySelectorAll('.post:not(.reveal), .project-card:not(.reveal)').forEach(el => {
+    el.classList.add('reveal');
+  });
+  if ('IntersectionObserver' in window) {
+    const io2 = new IntersectionObserver((entries) => {
+      entries.forEach(e => {
+        if (e.isIntersecting) {
+          e.target.classList.add('in');
+          io2.unobserve(e.target);
+        }
+      });
+    }, { threshold: 0.1, rootMargin: '0px 0px -40px 0px' });
+    document.querySelectorAll('.reveal:not(.in)').forEach(el => io2.observe(el));
+  }
+}
+// 包装原 renderPosts，让动态卡片也带动画
+const _origRenderPosts = renderPosts;
+renderPosts = function(list) {
+  _origRenderPosts(list);
+  tagReveals();
+};
+
+// 启动：显示骨架 → 异步加载文章清单
+showLoader();
+loadManifest();
+router();
+</script>
+</body>
+</html>

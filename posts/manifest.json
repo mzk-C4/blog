@@ -1,0 +1,95 @@
+{
+  "_comment": "文章清单。加新文章只需：1) 在 posts/ 下新建 xxx.md  2) 在下面 items 数组里加一条记录。无需改 index.html。",
+  "items": [
+    {
+      "id": "mathmate-build",
+      "file": "mathmate-build.md",
+      "title": "带队造 MathMate：一个数学智能助手是怎么跑起来的",
+      "desc": "从需求拆解、Prompt 设计到工程落地，复盘作为队长带一个 AI 数学助手项目全程踩过的坑与收获。",
+      "cat": "tech",
+      "date": "2026-04-20",
+      "tags": ["AI", "项目复盘", "Prompt"],
+      "read": "12 min"
+    },
+    {
+      "id": "mcm-s-prize",
+      "file": "mcm-s-prize.md",
+      "title": "美赛 S 奖复盘：数学建模教我的三件事",
+      "desc": "作为队长带队打美赛拿了 S 奖。比起结果，建模那四天里学到的工程节奏和团队协作更值得记下来。",
+      "cat": "tech",
+      "date": "2026-02-18",
+      "tags": ["数模", "美赛", "团队"],
+      "read": "10 min"
+    },
+    {
+      "id": "acm-bronze",
+      "file": "acm-bronze.md",
+      "title": "津冀 ACM 铜牌：从只会刷题到会打比赛",
+      "desc": "算法竞赛和「会做算法题」是两回事。聊聊拿铜牌那场比赛里，我是怎么从「刷题玩家」转变成「比赛选手」的。",
+      "cat": "tech",
+      "date": "2026-04-05",
+      "tags": ["ACM", "算法", "竞赛"],
+      "read": "8 min"
+    },
+    {
+      "id": "cambridge-ai",
+      "file": "cambridge-ai.md",
+      "title": "剑桥 AI 研学营笔记：关于学习方式的一次震动",
+      "desc": "去剑桥参加 AI 研学营，拿到导师推荐信并作为优秀学员在高顿宣讲。但最让我受触动的，是他们「如何学习」的方式。",
+      "cat": "life",
+      "date": "2026-03-10",
+      "tags": ["游学", "剑桥", "AI"],
+      "read": "9 min"
+    },
+    {
+      "id": "nk-first-year",
+      "file": "nk-first-year.md",
+      "title": "南开大一上：从高中尖子到大学新生的重新校准",
+      "desc": "进入南开软件学院的第一个学期。高中是尖子，大学要重新证明自己——记录这段身份重塑的过程。",
+      "cat": "life",
+      "date": "2026-01-15",
+      "tags": ["南开", "大学", "成长"],
+      "read": "7 min"
+    },
+    {
+      "id": "high-school-elite",
+      "file": "high-school-elite.md",
+      "title": "回头看英才计划：那一年给了我什么",
+      "desc": "高二入选中学生英才计划，在内蒙古大学完成数学学科一年期培养，还赴日交流。这是改变我整个人生轨迹的一年。",
+      "cat": "life",
+      "date": "2025-12-08",
+      "tags": ["英才计划", "数学", "回忆"],
+      "read": "8 min"
+    },
+    {
+      "id": "self-driven-learning",
+      "file": "self-driven-learning.md",
+      "title": "AI 时代，「自学能力」还值钱吗？",
+      "desc": "大模型能瞬间给你答案，那「自己推导一遍」还有意义吗？我在 mathmate 项目里得到一个反直觉的结论。",
+      "cat": "idea",
+      "date": "2026-03-25",
+      "tags": ["AI", "思考", "学习"],
+      "read": "10 min"
+    },
+    {
+      "id": "captain-leadership",
+      "file": "captain-leadership.md",
+      "title": "当队长这件事：从「自己行」到「带大家行」",
+      "desc": "高中组织培优课堂、大学带队打美赛和做项目，我反复在学同一件事——怎么让一群人一起往前走。",
+      "cat": "idea",
+      "date": "2026-02-28",
+      "tags": ["领导力", "团队", "思考"],
+      "read": "9 min"
+    },
+    {
+      "id": "night-thinking",
+      "file": "night-thinking.md",
+      "title": "凌晨写代码最顺，可能不是因为夜深",
+      "desc": "我长期觉得自己「夜间效率高」。直到最近认真观察了一下，发现真相没那么浪漫——但也更有用。",
+      "cat": "idea",
+      "date": "2026-01-30",
+      "tags": ["思考", "效率", "反常识"],
+      "read": "6 min"
+    }
+  ]
+}
