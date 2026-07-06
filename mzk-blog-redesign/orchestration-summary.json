@@ -1,0 +1,58 @@
+{
+  "project": {
+    "name": "马兆坤个人博客",
+    "designRead": "personal dev blog / tech community / dark hacker-terminal refined / medium density / avoid neon glow cliché",
+    "designDials": { "layoutVariance": 3, "motionIntensity": 2, "visualDensity": 3 },
+    "styleDefinitionBrief": "Dark-first developer blog, JetBrains Mono + system sans, green accent #32F08C from TRAE design system, terminal-inspired section headers, card-based content layout with subtle grid background."
+  },
+  "designSource": {
+    "operatingMode": "library-bound",
+    "libraryIdentity": {
+      "name": "TRAE",
+      "id": "dl_builtin_trae",
+      "version": null,
+      "scope": "built-in-global",
+      "path": "c:\\Users\\MZK\\.trae-cn\\design_libraries\\dl_builtin_trae",
+      "versionSource": null
+    },
+    "brandPrefix": "bg",
+    "styleConstraints": {
+      "radiusMax": 10,
+      "spacingBase": 8,
+      "fontSizeBody": 14,
+      "controlHeightDefault": 32,
+      "staticShadowAlphaMax": 0.05
+    },
+    "iconAssets": {
+      "source": "assets/icons",
+      "projectIconDir": "assets/icons/dl_builtin_trae",
+      "libraryKey": "dl_builtin_trae",
+      "renderMethod": "css-mask",
+      "pathTemplate": "../assets/icons/dl_builtin_trae/{name}.svg",
+      "availableNames": [],
+      "totalCount": 120,
+      "coloringRule": "currentColor by default"
+    }
+  },
+  "pages": [
+    {
+      "id": "page-index",
+      "title": "首页",
+      "htmlSrc": "pages/index.html",
+      "pageType": "showcase",
+      "soulElement": "Terminal window decoration showing stack.json — makes this page memorable as a developer's personal space",
+      "componentPlan": []
+    },
+    {
+      "id": "page-article",
+      "title": "文章详情",
+      "htmlSrc": "pages/article.html",
+      "pageType": "information-dense",
+      "soulElement": "Sticky TOC sidebar with active-section tracking and code comment-style section dividers",
+      "componentPlan": []
+    }
+  ],
+  "imagePlan": [],
+  "visibleWiringMap": [],
+  "hiddenInteractionPlan": []
+}

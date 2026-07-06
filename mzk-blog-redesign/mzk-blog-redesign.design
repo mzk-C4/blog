@@ -1,0 +1,87 @@
+{
+  "data": [
+    {
+      "id": "page-index",
+      "title": "首页",
+      "type": "page",
+      "version": 1,
+      "createdAt": 1751774400000,
+      "devMetadata": {
+        "htmlSrc": "pages/index.html",
+        "interactions": [
+          {
+            "domId": "nav-posts",
+            "targetPageId": "page-article",
+            "transitionLabel": "阅读文章"
+          }
+        ]
+      },
+      "canvasData": { "x": 0, "y": 0, "group": 0 }
+    },
+    {
+      "id": "page-article",
+      "title": "文章详情",
+      "type": "page",
+      "version": 1,
+      "createdAt": 1751774400000,
+      "devMetadata": {
+        "htmlSrc": "pages/article.html",
+        "interactions": [
+          {
+            "domId": "back-list",
+            "targetPageId": "page-index",
+            "hideEdge": true,
+            "transitionLabel": "返回首页"
+          }
+        ]
+      },
+      "canvasData": { "x": 0, "y": 0, "group": 0 }
+    },
+    {
+      "id": "image-001",
+      "title": "首页背景",
+      "type": "image",
+      "version": 1,
+      "createdAt": 1751774400000,
+      "devMetadata": {
+        "imageSrc": "assets/hero-bg.jpg"
+      },
+      "canvasData": { "x": 0, "y": 0 }
+    },
+    {
+      "id": "image-002",
+      "title": "MathMate项目缩略图",
+      "type": "image",
+      "version": 1,
+      "createdAt": 1751774400000,
+      "devMetadata": {
+        "imageSrc": "assets/project-mathmate.jpg"
+      },
+      "canvasData": { "x": 0, "y": 0 }
+    },
+    {
+      "id": "image-003",
+      "title": "文章封面图",
+      "type": "image",
+      "version": 1,
+      "createdAt": 1751774400000,
+      "devMetadata": {
+        "imageSrc": "assets/article-night-coding.jpg"
+      },
+      "canvasData": { "x": 0, "y": 0 }
+    }
+  ],
+  "config": {
+    "autoLayout": true,
+    "deviceType": "desktop",
+    "projectName": "马兆坤个人博客",
+    "designLibrary": {
+      "name": "TRAE",
+      "id": "dl_builtin_trae",
+      "version": null,
+      "scope": "built-in-global",
+      "path": "c:\\Users\\MZK\\.trae-cn\\design_libraries\\dl_builtin_trae",
+      "versionSource": null
+    }
+  }
+}
